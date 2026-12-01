@@ -8,7 +8,8 @@ export const PAGE_SIZE = 50;
 // Two FKs point at wallets and two at members, so embeds name the constraint.
 const TXN_COLUMNS = `
   id, kind, amount_minor, occurred_on, note, payment_method,
-  wallet_id, to_wallet_id, category_id, member_id, created_by, deleted_at, created_at, updated_at,
+  wallet_id, to_wallet_id, category_id, member_id, created_by, bill_id, debt_id, deleted_at,
+  created_at, updated_at,
   category:categories(name, icon, group_key),
   wallet:wallets!transactions_household_id_wallet_id_fkey(name),
   to_wallet:wallets!transactions_household_id_to_wallet_id_fkey(name),
@@ -27,6 +28,9 @@ export interface TransactionRecord {
   categoryId: string | null;
   memberId: string;
   createdBy: string;
+  /** Set when the transaction paid a bill / a debt (see markBillPaid, recordDebtPayment). */
+  billId: string | null;
+  debtId: string | null;
   deletedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -48,6 +52,8 @@ interface RawTxn {
   category_id: string | null;
   member_id: string;
   created_by: string;
+  bill_id: string | null;
+  debt_id: string | null;
   deleted_at: string | null;
   created_at: string;
   updated_at: string;
@@ -70,6 +76,8 @@ function mapTxn(r: RawTxn): TransactionRecord {
     categoryId: r.category_id,
     memberId: r.member_id,
     createdBy: r.created_by,
+    billId: r.bill_id,
+    debtId: r.debt_id,
     deletedAt: r.deleted_at,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -87,6 +95,13 @@ export interface TransactionFilters {
   walletIds?: string[];
   memberIds?: string[];
   categoryIds?: string[];
+  /** Case-insensitive substring search in the note (wildcards in the text are matched literally). */
+  q?: string;
+}
+
+/** Escape LIKE wildcards so user text is matched literally. */
+export function escapeLike(text: string): string {
+  return text.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
 /** Keyset cursor: the (occurred_on, id) of the last row already shown. */
@@ -114,6 +129,8 @@ export async function listTransactions(
   if (filters.walletIds?.length) q = q.in("wallet_id", filters.walletIds);
   if (filters.memberIds?.length) q = q.in("member_id", filters.memberIds);
   if (filters.categoryIds?.length) q = q.in("category_id", filters.categoryIds);
+  const needle = filters.q?.trim();
+  if (needle) q = q.ilike("note", `%${escapeLike(needle)}%`);
   if (cursor) {
     q = q.or(
       `occurred_on.lt.${cursor.occurredOn},and(occurred_on.eq.${cursor.occurredOn},id.lt.${cursor.id})`,
@@ -145,6 +162,11 @@ export async function getTransaction(
 }
 
 export interface TransactionInput {
+  /**
+   * Optional client-generated uuid. Makes createTransaction idempotent for offline retries: a
+   * second call with the same id returns the existing row instead of failing.
+   */
+  id?: string;
   kind: TxnKind;
   amountMinor: bigint; // > 0, minor units
   occurredOn: string; // household-local date, YYYY-MM-DD
@@ -162,21 +184,28 @@ export async function createTransaction(
   client: HomeMoneyClient,
   input: TransactionInput,
 ): Promise<TransactionRecord> {
-  const { data, error } = await client
-    .from("transactions")
-    .insert({
-      kind: input.kind,
-      amount_minor: toDb(input.amountMinor),
-      occurred_on: input.occurredOn,
-      wallet_id: input.walletId,
-      member_id: input.memberId,
-      to_wallet_id: input.toWalletId ?? null,
-      category_id: input.categoryId ?? null,
-      payment_method: input.paymentMethod,
-      note: input.note ?? null,
-    })
-    .select("id")
-    .single();
+  const row = {
+    ...(input.id ? { id: input.id } : {}),
+    kind: input.kind,
+    amount_minor: toDb(input.amountMinor),
+    occurred_on: input.occurredOn,
+    wallet_id: input.walletId,
+    member_id: input.memberId,
+    to_wallet_id: input.toWalletId ?? null,
+    category_id: input.categoryId ?? null,
+    payment_method: input.paymentMethod,
+    note: input.note ?? null,
+  };
+  if (input.id) {
+    // insert ... on conflict (id) do nothing: RLS still checks the proposed row; the follow-up
+    // read goes through RLS too, so another household's id is not_found, never leaked.
+    const { error } = await client
+      .from("transactions")
+      .upsert(row, { onConflict: "id", ignoreDuplicates: true });
+    if (error) throw toApiError(error);
+    return getTransaction(client, input.id);
+  }
+  const { data, error } = await client.from("transactions").insert(row).select("id").single();
   if (error) throw toApiError(error);
   return getTransaction(client, data.id);
 }

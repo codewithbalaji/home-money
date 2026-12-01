@@ -22,9 +22,10 @@ const config: Config = {
     ),
     extend: {
       fontFamily: {
-        sans: ["Inter_400Regular"],
-        "inter-medium": ["Inter_500Medium"],
-        "inter-semibold": ["Inter_600SemiBold"],
+        // Variables so Tamil can swap in Noto Sans Tamil (lib/theme.ts fontVars).
+        sans: ["var(--font-regular)"],
+        "inter-medium": ["var(--font-medium)"],
+        "inter-semibold": ["var(--font-semibold)"],
       },
     },
   },

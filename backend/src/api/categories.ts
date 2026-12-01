@@ -51,9 +51,16 @@ export async function listCategories(
 /** Uses per category since `since` (YYYY-MM-DD; default: last 90 days) for "most frequent first". */
 export async function categoryUsageCounts(
   client: HomeMoneyClient,
-  since?: string,
+  opts?: string | { since?: string; memberId?: string },
 ): Promise<Map<string, number>> {
-  const rows = unwrap(await client.rpc("category_usage_counts", since ? { p_since: since } : {}));
+  const { since, memberId } =
+    typeof opts === "string" ? { since: opts, memberId: undefined } : (opts ?? {});
+  const rows = unwrap(
+    await client.rpc("category_usage_counts", {
+      ...(since ? { p_since: since } : {}),
+      ...(memberId ? { p_member_id: memberId } : {}),
+    }),
+  );
   return new Map(rows.map((r) => [r.category_id, r.use_count]));
 }
 

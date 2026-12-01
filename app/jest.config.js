@@ -10,6 +10,7 @@ const transformed = [
 
 module.exports = {
   preset: "jest-expo",
+  setupFiles: ["<rootDir>/jest.setup.js"],
   testMatch: ["<rootDir>/**/*.test.{ts,tsx}"],
   // lucide ships .mjs under the react-native condition; use its CJS build under jest.
   moduleNameMapper: {

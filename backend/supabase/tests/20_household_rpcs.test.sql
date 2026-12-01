@@ -12,9 +12,9 @@ select throws_ok($$select public.create_household('Again', 'IN', 'INR', 'Asia/Ko
   'P0001', 'already_in_household', 'create_household fails when already in a household');
 select tests.clear_auth();
 
-select is((select count(*)::int from public.categories where household_id = tests.hid('House A') and kind = 'expense'), 27, '27 default expense categories');
+select is((select count(*)::int from public.categories where household_id = tests.hid('House A') and kind = 'expense'), 28, '28 default expense categories (incl. Unlogged spend)');
 select is((select count(*)::int from public.categories where household_id = tests.hid('House A') and kind = 'income'), 6, '6 default income categories');
-select is((select count(*)::int from public.categories where household_id = tests.hid('House A') and is_system and icon is not null and group_key is not null), 33, 'default categories are system, with icon and group');
+select is((select count(*)::int from public.categories where household_id = tests.hid('House A') and is_system and icon is not null and group_key is not null), 34, 'default categories are system, with icon and group');
 select is((select count(*)::int from public.wallets where household_id = tests.hid('House A') and member_id = tests.member('House A', 'Alice')), 2, 'admin gets two wallets');
 select results_eq($$select name, kind::text from public.wallets where member_id = tests.member('House A', 'Alice') order by name$$,
   $$values ('Bank (UPI)', 'bank'), ('Cash', 'cash')$$, 'wallets: Cash + Bank (UPI)');

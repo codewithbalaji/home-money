@@ -1,0 +1,59 @@
+{
+  "mobileP4": {
+    "pending": "Pending",
+    "queued": {
+      "saved": "Saved on this phone. It will sync when you're back online.",
+      "failed": "A saved entry could not sync.",
+      "retry": "Retry"
+    },
+    "banner": {
+      "offline": "You're offline. Changes you make are saved on this phone.",
+      "offlineQueued": "You're offline. {count, plural, one {# entry waits} other {# entries wait}} to sync.",
+      "syncing": "Syncing {count, plural, one {# entry} other {# entries}}…"
+    },
+    "offlineStart": {
+      "title": "No connection",
+      "body": "Home Money needs to go online once to load your household. Check your connection and try again.",
+      "retry": "Try again",
+      "signOut": "Sign out"
+    },
+    "update": {
+      "title": "Version {version} is available",
+      "download": "Download",
+      "later": "Not now"
+    },
+    "language": {
+      "tamil": "தமிழ் (Tamil)"
+    },
+    "errors": {
+      "lastAdmin": "You're the only admin. Make someone else an admin first.",
+      "notAdmin": "Only an admin can do that.",
+      "nameMismatch": "That name doesn't match the household name."
+    },
+    "history": {
+      "search": "Search notes",
+      "clear": "Clear search"
+    },
+    "deleteAccount": {
+      "row": "Delete my account",
+      "title": "Delete your account?",
+      "body": "Your login is deleted for good. Your past entries stay in the household under your name. This can't be undone.",
+      "blocked": "You're the only admin. Make someone else an admin in Members, then delete your account.",
+      "typeToConfirm": "Type {word} to confirm",
+      "confirm": "Delete account",
+      "cancel": "Cancel",
+      "failed": "Couldn't delete the account. Please try again."
+    },
+    "householdDeletion": {
+      "row": "Delete household",
+      "title": "Delete this household?",
+      "body": "Everything in it is deleted after 7 days. Until then you can cancel. Type the household name to confirm.",
+      "nameLabel": "Household name",
+      "confirm": "Schedule deletion",
+      "pending": "Household will be deleted on {date}.",
+      "cancel": "Cancel deletion",
+      "cancelled": "Deletion cancelled.",
+      "scheduled": "Deletion scheduled."
+    }
+  }
+}

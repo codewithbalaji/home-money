@@ -30,7 +30,30 @@ describe("applyKey", () => {
   });
 });
 
-function Harness({ max }: { max?: number }) {
+describe("applyKey with decimals", () => {
+  it("types 149.50 digit by digit", () => {
+    let v = "";
+    for (const k of ["1", "4", "9", ".", "5", "0"] as const) v = applyKey(v, k, 9, 2);
+    expect(v).toBe("149.50");
+  });
+  it("starts a fraction from zero, once, and caps it at the currency decimals", () => {
+    expect(applyKey("", ".", 9, 2)).toBe("0.");
+    expect(applyKey("5", ".", 9, 2)).toBe("5.");
+    expect(applyKey("5.", ".", 9, 2)).toBe("5.");
+    expect(applyKey("5.25", "1", 9, 2)).toBe("5.25");
+    expect(applyKey("0.", "0", 9, 2)).toBe("0.0");
+  });
+  it("ignores . for whole-unit currencies", () => {
+    expect(applyKey("5", ".", 9, 0)).toBe("5");
+  });
+  it("backspaces through the fraction and back to empty", () => {
+    expect(applyKey("149.50", "back", 9, 2)).toBe("149.5");
+    expect(applyKey("149.", "back", 9, 2)).toBe("149");
+    expect(applyKey("0.", "back", 9, 2)).toBe("");
+  });
+});
+
+function Harness({ max, decimals }: { max?: number; decimals?: number }) {
   const [v, setV] = useState("");
   return (
     <>
@@ -39,6 +62,7 @@ function Harness({ max }: { max?: number }) {
         value={v}
         onChange={setV}
         haptics={false}
+        {...(decimals ? { decimals } : {})}
         {...(max ? { maxLength: max } : {})}
       />
     </>
@@ -52,6 +76,15 @@ describe("AmountKeypad", () => {
     expect(screen.getByTestId("value").props.children).toBe("1500");
     await fireEvent.press(screen.getByLabelText("Delete last digit"));
     expect(screen.getByTestId("value").props.children).toBe("150");
+  });
+
+  it("shows a decimal key instead of 00 for currencies with decimals", async () => {
+    await renderWithProviders(<Harness decimals={2} />);
+    expect(screen.queryByLabelText("00")).toBeNull();
+    for (const k of ["1", "4", "9"]) await fireEvent.press(screen.getByLabelText(k));
+    await fireEvent.press(screen.getByLabelText("Decimal point"));
+    for (const k of ["5", "0"]) await fireEvent.press(screen.getByLabelText(k));
+    expect(screen.getByTestId("value").props.children).toBe("149.50");
   });
 
   it("stops at max length", async () => {

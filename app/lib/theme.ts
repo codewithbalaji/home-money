@@ -7,6 +7,20 @@ export const themeVars: Record<ColorScheme, ReturnType<typeof vars>> = {
   dark: vars(toVars(colors.dark)),
 };
 
+/** Font families per language: Inter for English, Noto Sans Tamil (has the glyphs) for Tamil. */
+export const fontVars = {
+  en: vars({
+    "--font-regular": "Inter_400Regular",
+    "--font-medium": "Inter_500Medium",
+    "--font-semibold": "Inter_600SemiBold",
+  }),
+  ta: vars({
+    "--font-regular": "NotoSansTamil_400Regular",
+    "--font-medium": "NotoSansTamil_500Medium",
+    "--font-semibold": "NotoSansTamil_600SemiBold",
+  }),
+};
+
 function toVars(scheme: Record<string, string>): Record<string, string> {
   return Object.fromEntries(
     Object.entries(scheme).map(([name, value]) => [`--color-${name}`, value]),

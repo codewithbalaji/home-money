@@ -10,6 +10,17 @@ export type ApiErrorCode =
   | "not_admin"
   | "not_in_household"
   | "currency_locked"
+  | "bill_inactive" // mark_bill_paid on a deactivated bill
+  | "debt_closed" // payment on a closed debt
+  | "invalid_split" // principal + interest != amount
+  | "split_sum_mismatch" // trigger: split does not add up to the transaction amount
+  | "split_requires_debt"
+  | "debt_change_blocked" // cannot re-link a payment to another debt
+  | "principal_exceeds_outstanding"
+  | "no_gap" // adjust_balance_check without a positive gap
+  | "already_adjusted"
+  | "name_mismatch" // request_household_deletion: typed name differs
+  | "last_admin" // cannot demote/deactivate/remove the last active admin
   | "forbidden" // RLS / privilege (SQLSTATE 42501)
   | "constraint_violation" // check constraint (23514)
   | "invalid_reference" // foreign key (23503)
@@ -26,6 +37,18 @@ const RPC_CODES: readonly ApiErrorCode[] = [
   "invite_used",
   "not_admin",
   "not_in_household",
+  "not_found",
+  "bill_inactive",
+  "debt_closed",
+  "invalid_split",
+  "split_sum_mismatch",
+  "split_requires_debt",
+  "debt_change_blocked",
+  "principal_exceeds_outstanding",
+  "no_gap",
+  "already_adjusted",
+  "last_admin",
+  "name_mismatch",
 ];
 
 /** Typed error thrown by every `./api` function. `code` is stable; `message` is for logs, not UI. */
@@ -47,6 +70,7 @@ export function toApiError(error: ErrorLike): ApiError {
   const msg = error.message ?? "";
   const rpc = RPC_CODES.find((c) => msg === c || msg.startsWith(`${c}:`));
   if (rpc) return new ApiError(rpc, msg, error);
+  if (msg.startsWith("only an admin can change role")) return new ApiError("not_admin", msg, error);
   if (msg.startsWith("currency cannot be changed"))
     return new ApiError("currency_locked", msg, error);
   switch (error.code) {

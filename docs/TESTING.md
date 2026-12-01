@@ -78,7 +78,7 @@ pnpm test                          # turbo: vitest + jest-expo
 pnpm test:coverage
 pnpm test:e2e                      # playwright
 pnpm test:e2e --ui
-pnpm --filter backend test:db      # pgTAP
+pnpm --filter @home-money/backend test:db      # pgTAP
 maestro test app/.maestro          # emulator running
 ```
 

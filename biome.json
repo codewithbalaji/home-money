@@ -7,7 +7,7 @@
       "!**/*.md",
       "!**/database.types.ts",
       "!**/.expo",
-      "!**/.next",
+      "!**/.next*",
       "!**/.open-next",
       "!**/.wrangler",
       "!**/coverage",

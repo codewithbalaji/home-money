@@ -1,9 +1,10 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import "react-native-url-polyfill/auto";
+import type { Database, HomeMoneyClient } from "@home-money/backend/supabase";
+import { createClient } from "@supabase/supabase-js";
 import { AppState } from "react-native";
 import { createSecureStorage } from "./secure-storage";
 
-// TODO(types): type with `Database` from `@home-money/backend/supabase` once that export exists.
-export type AppSupabase = SupabaseClient;
+export type AppSupabase = HomeMoneyClient;
 
 let client: AppSupabase | undefined;
 
@@ -17,7 +18,7 @@ export function getSupabase(): AppSupabase {
       "Missing EXPO_PUBLIC_SUPABASE_URL / EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY (see app/README.md)",
     );
   }
-  client = createClient(url, key, {
+  client = createClient<Database>(url, key, {
     auth: {
       storage: createSecureStorage(),
       autoRefreshToken: true,

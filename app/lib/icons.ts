@@ -42,3 +42,6 @@ const ICONS: Record<string, LucideIcon> = {
 export function iconByName(name: string | null | undefined): LucideIcon {
   return (name ? ICONS[name] : undefined) ?? CircleEllipsis;
 }
+
+/** Icon names that render (the category icon picker lists these). */
+export const ICON_NAMES: readonly string[] = Object.keys(ICONS);

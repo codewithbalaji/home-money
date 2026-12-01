@@ -7,9 +7,12 @@ import { SidebarContent } from "./sidebar-content";
 /** Sidebar (>= 1024px) or top bar + drawer; content max 1280 centred. Pages render inside `children`. */
 export async function AppShell({
   userLabel,
+  banner,
   children,
 }: {
   userLabel: string;
+  /** Optional full-width notice above the page content. */
+  banner?: ReactNode;
   children: ReactNode;
 }) {
   const [app, nav] = await Promise.all([getTranslations("app"), getTranslations("webNav")]);
@@ -27,9 +30,12 @@ export async function AppShell({
       <MobileNav title={app("name")}>
         <SidebarContent userLabel={userLabel} />
       </MobileNav>
-      <main id="main" className="mx-auto w-full max-w-[1280px] min-w-0 p-4 lg:p-6">
-        {children}
-      </main>
+      <div className="min-w-0">
+        {banner}
+        <main id="main" className="mx-auto w-full max-w-[1280px] min-w-0 p-4 lg:p-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

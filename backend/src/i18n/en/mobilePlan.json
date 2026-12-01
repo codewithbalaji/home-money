@@ -1,0 +1,189 @@
+{
+  "mobilePlan": {
+    "empty": "Nothing planned yet.",
+    "shared": "Shared",
+    "seeAll": "See all",
+    "add": "Add",
+    "edit": "Edit",
+    "loading": "Loading...",
+    "notFound": "This item could not be found.",
+    "sections": {
+      "loans": "Loans",
+      "bills": "Bills & EMIs",
+      "budgets": "Budgets",
+      "goals": "Goals"
+    },
+    "due": {
+      "overdue": "{count, plural, one {Overdue by # day} other {Overdue by # days}}",
+      "today": "Due today",
+      "inDays": "{count, plural, one {Due in # day} other {Due in # days}}",
+      "auctionIn": "{count, plural, one {Auction in # day} other {Auction in # days}}",
+      "auctionToday": "Auction today",
+      "auctionPassed": "{count, plural, one {Auction date passed # day ago} other {Auction date passed # days ago}}"
+    },
+    "form": {
+      "name": "Name",
+      "amount": "Amount",
+      "wallet": "Wallet",
+      "paidOn": "Paid on",
+      "note": "Note (optional)",
+      "category": "Category",
+      "choose": "Choose",
+      "none": "None",
+      "active": "Active",
+      "notSet": "Not set",
+      "clear": "Clear",
+      "clearDate": "Clear {field}"
+    },
+    "errors": {
+      "save": "Could not save. Check your connection and try again.",
+      "split": "Principal and interest must add up to the amount.",
+      "exceeds": "Principal is more than what is left on this loan.",
+      "closed": "This item is no longer active."
+    },
+    "split": {
+      "hint": "Interest is worked out from the balance and rate. Change either number; they always add up to the amount.",
+      "principal": "Principal",
+      "interest": "Interest",
+      "tooHigh": "These add up to more than the amount."
+    },
+    "markPaid": {
+      "action": "Mark paid",
+      "confirm": "Mark as paid",
+      "variableHint": "This bill changes every time. Enter what you actually paid.",
+      "doneNext": "{name} paid. Next due {date}.",
+      "doneOnce": "{name} paid."
+    },
+    "payment": {
+      "record": "Record payment",
+      "confirm": "Record payment",
+      "done": "Payment of {amount} recorded.",
+      "history": "Payments",
+      "none": "No payments recorded yet.",
+      "split": "Principal {principal} · Interest {interest}"
+    },
+    "whatIf": {
+      "title": "What if you pay extra?",
+      "extra": "Extra per month",
+      "never": "This payment does not cover the interest, so the loan never closes.",
+      "closedBy": "Closed by {date} if you add {amount}/month",
+      "closedByNow": "Closed by {date} at the current EMI",
+      "saves": "{months, plural, one {Saves {interest} interest and # month.} other {Saves {interest} interest and # months.}}"
+    },
+    "loan": {
+      "empty": "No loans or EMIs yet.",
+      "add": "Add a loan",
+      "new": "New loan",
+      "edit": "Edit loan",
+      "kind": "Type",
+      "kinds": {
+        "home_loan": "Home loan",
+        "gold_loan": "Gold loan",
+        "personal_loan": "Personal loan",
+        "emi": "EMI",
+        "friend": "Borrowed from a friend",
+        "other": "Other"
+      },
+      "lender": "Lender",
+      "principal": "Original amount",
+      "outstanding": "Outstanding",
+      "outstandingHint": "Leave empty if nothing is paid yet.",
+      "outstandingEditHint": "Changing this is a manual correction. Payments adjust it automatically.",
+      "rate": "Interest rate (% per year)",
+      "rateValue": "{rate}% a year",
+      "emi": "EMI",
+      "tenure": "Tenure (months)",
+      "startOn": "Started on",
+      "dueOn": "Next due date",
+      "auctionOn": "Auction date",
+      "pledged": "Pledged asset",
+      "markClosed": "Loan is closed",
+      "closed": "Closed",
+      "closedSection": "Closed",
+      "leftOf": "{left} left of {total}",
+      "paidPct": "{pct}% paid",
+      "originalOf": "of {amount} borrowed",
+      "interestPaid": "Interest paid so far",
+      "overTime": "Outstanding over time",
+      "chartLabel": "Outstanding went from {from} to {to}."
+    },
+    "bill": {
+      "empty": "No bills yet.",
+      "emptySoon": "Nothing due in the next 30 days.",
+      "add": "Add a bill",
+      "new": "New bill",
+      "edit": "Edit bill",
+      "about": "About {amount}",
+      "expectedAmount": "Usual amount",
+      "variable": "Amount changes each time",
+      "variableHint": "Like electricity. You enter the real amount when you pay.",
+      "frequency": "Repeats",
+      "freq": {
+        "monthly": "Every month",
+        "bimonthly": "Every 2 months",
+        "quarterly": "Every 3 months",
+        "yearly": "Every year",
+        "once": "Once"
+      },
+      "dueDay": "Due day of month (1-31)",
+      "nextDue": "Next due date",
+      "defaultWallet": "Usually paid from",
+      "linkedDebt": "Linked loan",
+      "remind": "Remind me this many days before",
+      "delete": "Delete bill",
+      "deleteBody": "Past payments stay in your history. To stop reminders and keep the bill, turn off Active instead.",
+      "group": {
+        "overdue": "Overdue",
+        "thisWeek": "This week",
+        "later": "Later",
+        "inactive": "Inactive"
+      }
+    },
+    "budget": {
+      "empty": "No budgets set for this month.",
+      "set": "Set a budget",
+      "usedOf": "{used} / {limit}",
+      "over": "{amount} over budget ({pct}% used)",
+      "near": "{pct}% used, nearly at the limit",
+      "pctUsed": "{pct}% used",
+      "sheetTitle": "Monthly budget",
+      "limit": "Limit for the month",
+      "remove": "Remove budget",
+      "cycle": "Cycle {from} to {to}",
+      "edit": "Edit budget for {name}"
+    },
+    "goal": {
+      "empty": "No goals yet.",
+      "add": "Add a goal",
+      "new": "New goal",
+      "edit": "Edit goal",
+      "savedOf": "{saved} of {target}",
+      "pct": "{pct}% there",
+      "reached": "Goal reached",
+      "monthlyNeeded": "{amount} a month to reach it by {date}",
+      "target": "Target amount",
+      "targetOn": "Target date",
+      "linkedDebt": "Linked loan",
+      "saved": "Saved so far",
+      "debtHint": "Progress follows the principal paid on this loan.",
+      "previewMonthly": "You would need to save {amount} a month.",
+      "delete": "Delete goal",
+      "deleteBody": "This removes the goal. Your transactions are not affected.",
+      "doneSection": "Achieved and archived",
+      "status": {
+        "achieved": "{name} marked as achieved.",
+        "archived": "{name} archived.",
+        "active": "{name} is active again."
+      },
+      "savedLabel": "Saved",
+      "ofTarget": "of {amount}",
+      "remaining": "Still to go",
+      "monthlyLabel": "Needed per month",
+      "addSaved": "Add saved amount",
+      "markAchieved": "Mark achieved",
+      "archive": "Archive",
+      "reopen": "Make active again",
+      "newTotal": "New total: {amount}"
+    }
+  }
+}

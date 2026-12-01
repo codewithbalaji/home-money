@@ -38,7 +38,7 @@ docs/      product + engineering docs
 
 Workspace packages: `web`, `app`, `@home-money/backend`. Web and app import shared code **only** from `@home-money/backend` — never from each other.
 
-## Commands (once scaffolded)
+## Commands
 
 ```bash
 pnpm install
@@ -47,10 +47,12 @@ pnpm lint / pnpm format           # Biome
 pnpm typecheck                    # tsc across workspaces
 pnpm test                         # Vitest (backend/src, web) + jest-expo (app)
 pnpm test:e2e                     # Playwright (web)
-pnpm --filter backend db:start    # supabase start
-pnpm --filter backend db:reset    # re-apply migrations + seed
-pnpm --filter backend db:types    # regenerate src/database.types.ts
-pnpm --filter backend test:db     # supabase test db (pgTAP)
+pnpm --filter @home-money/backend db:start    # supabase start
+pnpm --filter @home-money/backend db:reset    # re-apply migrations + seed
+pnpm --filter @home-money/backend db:types    # regenerate src/database.types.ts
+pnpm --filter @home-money/backend test:db     # supabase test db (pgTAP)
+pnpm --filter @home-money/backend test:integration  # api vs local Supabase
+pnpm --filter web check:bundle --routes            # first-load JS ≤ 200 KB/route
 ```
 
 Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, plus `test:db` (incl. perf tests) if SQL changed and `test:e2e` if a web flow changed.
@@ -96,7 +98,7 @@ Full rules + budgets: `docs/ARCHITECTURE.md` § 7. The short version:
 - Validate all user input with zod schemas from `@home-money/backend/schemas` (shared by web + app).
 - Data access through TanStack Query hooks; no ad-hoc fetching in components.
 - Server Components by default on web; `"use client"` only where interactivity requires it.
-- All user-facing strings go through i18n (`next-intl` on web, `i18next` on app) (+ `i18next-icu`) with keys in `backend/src/i18n/en/<area>.json` (ICU syntax `{name}`, never `{{name}}`). No hard-coded copy. (Tamil comes later; don't block on it.)
+- All user-facing strings go through i18n (`next-intl` on web, `i18next` on app) (+ `i18next-icu`) with keys in `backend/src/i18n/en/<area>.json` (ICU syntax `{name}`, never `{{name}}`). No hard-coded copy. Every key also needs its Tamil translation in `backend/src/i18n/ta/<area>.json` (parity is tested; glossary in `ta/GLOSSARY.md`).
 - Keep it simple. This is a family app — prefer the boring solution. No new dependency without a reason in the PR description; big ones need an ADR in `docs/decisions/`.
 
 ### UI

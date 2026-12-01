@@ -53,6 +53,14 @@ jobs:
       - run: pnpm --filter @home-money/backend db:start
       - run: pnpm --filter @home-money/backend db:reset
       - run: pnpm --filter @home-money/backend test:db
+      - name: Integration tests (API layer against the local stack)
+        run: |
+          # Integration tests read SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY (defaults are the CLI's
+          # well-known local values; export what this stack reports to be safe).
+          eval "$(pnpm --filter @home-money/backend exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
+          pnpm --filter @home-money/backend test:integration
       - run: pnpm --filter @home-money/backend exec supabase db lint --level warning
 
   e2e:

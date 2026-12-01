@@ -20,7 +20,12 @@ export function createSettings(prefs: ResolvedPrefs): Settings {
   return {
     prefs,
     money: (minor, opts) => formatAmount(minor, { ...opts, prefs }),
-    date: (iso) => formatDate(iso, { date_format: prefs.date_format, timezone: prefs.timezone }),
+    date: (iso) =>
+      formatDate(iso, {
+        date_format: prefs.date_format,
+        timezone: prefs.timezone,
+        locale: prefs.locale,
+      }),
   };
 }
 

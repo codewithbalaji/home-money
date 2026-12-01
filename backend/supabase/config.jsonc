@@ -190,7 +190,11 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": [
+      "https://127.0.0.1:3000",
+      "http://localhost:3000/**",
+      "homemoney://**"
+    ],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -447,6 +451,13 @@
       // Allow dynamic client registration
       "allow_dynamic_registration": false
     }
+  },
+
+  // Reminders are triggered by pg_cron with a shared secret (x-reminders-secret), not a user JWT.
+  "functions": {
+    "send-reminders": { "enabled": true, "verify_jwt": false },
+    // The function verifies the caller itself via auth.getUser (works with any JWT signing key).
+    "delete-account": { "enabled": true, "verify_jwt": false }
   },
 
   "edge_runtime": {

@@ -8,6 +8,7 @@ export default defineConfig({
       provider: "v8",
       include: [
         "src/locale/**",
+        "src/notifications/**",
         "src/money/**",
         "src/dates/**",
         "src/finance/**",

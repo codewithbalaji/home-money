@@ -2,7 +2,7 @@ import { type ColorScheme, colors } from "@home-money/backend/design";
 import { useColorScheme } from "nativewind";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
-import { themeVars } from "./theme";
+import { fontVars, themeVars } from "./theme";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -17,9 +17,12 @@ const ThemeContext = createContext<Theme>({ scheme: "light", colors: colors.ligh
 /** System light/dark by default; pass `preference` once the member's theme setting is loaded. */
 export function ThemeProvider({
   preference = "system",
+  language = "en",
   children,
 }: {
   preference?: ThemePreference;
+  /** Picks the font family set (Tamil needs Noto Sans Tamil). */
+  language?: "en" | "ta";
   children: ReactNode;
 }) {
   const { colorScheme, setColorScheme } = useColorScheme();
@@ -34,7 +37,7 @@ export function ThemeProvider({
   const value = useMemo(() => ({ scheme, colors: colors[scheme] }), [scheme]);
   return (
     <ThemeContext.Provider value={value}>
-      <View className="flex-1 bg-bg" style={themeVars[scheme]}>
+      <View className="flex-1 bg-bg" style={[themeVars[scheme], fontVars[language]]}>
         {children}
       </View>
     </ThemeContext.Provider>

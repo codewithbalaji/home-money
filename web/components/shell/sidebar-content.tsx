@@ -12,11 +12,11 @@ export async function SidebarContent({ userLabel }: { userLabel: string }) {
       <p className="px-3 pt-1 text-section font-semibold text-primary">{app("name")}</p>
       <nav aria-label={nav("main")} className="flex flex-1 flex-col gap-1">
         {MAIN_NAV.map((item) => (
-          <NavLink key={item.key} item={item} />
+          <NavLink key={item.key} navKey={item.key} />
         ))}
       </nav>
       <div className="flex flex-col gap-1">
-        <NavLink item={SETTINGS_NAV} />
+        <NavLink navKey={SETTINGS_NAV.key} />
         <UserMenuLazy label={userLabel} />
       </div>
     </div>

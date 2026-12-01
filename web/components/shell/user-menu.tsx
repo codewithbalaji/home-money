@@ -18,11 +18,9 @@ export function UserMenu({ label }: { label: string }) {
   const t = useTranslations("webShell");
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        aria-label={t("accountMenu")}
-        className="flex h-11 w-full items-center gap-2 rounded-md px-2 text-left text-small outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-      >
+      <DropdownMenuTrigger className="flex h-11 w-full items-center gap-2 rounded-md px-2 text-left text-small outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
         <MemberAvatar name={label} />
+        <span className="sr-only">{t("accountMenu")}</span>
         <span className="min-w-0 flex-1 truncate">{label}</span>
         <ChevronsUpDown
           className="size-4 shrink-0 text-text-muted"

@@ -155,6 +155,17 @@ begin
                 where household_id = h and kind = 'income') ci
     cross join (select array_agg(id) ids, count(*)::int n from public.members where household_id = h) ms;
   end loop;
+  -- Deterministic planner statistics: other tests/devs leave households behind in a shared local DB,
+  -- which skews the per-household row estimates the plans depend on. Keep only this dataset's
+  -- tenants (Perf House + 4 others) in transactions/wallets/members/categories for the test (rolled back).
+  delete from public.transactions
+   where household_id not in (select id from public.households where name = 'Perf House' or name like 'Other _');
+  delete from public.wallets
+   where household_id not in (select id from public.households where name = 'Perf House' or name like 'Other _');
+  delete from public.members
+   where household_id not in (select id from public.households where name = 'Perf House' or name like 'Other _');
+  delete from public.categories
+   where household_id not in (select id from public.households where name = 'Perf House' or name like 'Other _');
   set local session_replication_role = origin;
   analyze public.transactions;
   analyze public.members;

@@ -16,8 +16,8 @@ insert into r values
   ('period_summary', 'public.period_summary(date,date,uuid[],uuid[])'::regprocedure,
    array['p_from', '(current_date - 60)', 'p_to', '(current_date - 30)', 'p_wallet_ids', 'null::uuid[]', 'p_member_ids', 'null::uuid[]'],
    'select * from public.period_summary(current_date - 60, current_date - 30)'),
-  ('cashflow_series', 'public.cashflow_series(date,date,uuid[],uuid[])'::regprocedure,
-   array['p_from', '(current_date - 180)', 'p_to', '(current_date)', 'p_wallet_ids', 'null::uuid[]', 'p_member_ids', 'null::uuid[]'],
+  ('cashflow_series', 'public.cashflow_series(date,date,uuid[],uuid[],int)'::regprocedure,
+   array['p_from', '(current_date - 180)', 'p_to', '(current_date)', 'p_wallet_ids', 'null::uuid[]', 'p_member_ids', 'null::uuid[]', 'p_cycle_start_day', 'null::int'],
    'select * from public.cashflow_series(current_date - 180, current_date)'),
   ('category_breakdown', 'public.category_breakdown(date,date,uuid[],uuid[])'::regprocedure,
    array['p_from', '(current_date - 60)', 'p_to', '(current_date - 30)', 'p_wallet_ids', 'null::uuid[]', 'p_member_ids', 'null::uuid[]'],
@@ -28,8 +28,8 @@ insert into r values
   ('daily_spend', 'public.daily_spend(date,date,uuid[],uuid[])'::regprocedure,
    array['p_from', '(current_date - 60)', 'p_to', '(current_date - 30)', 'p_wallet_ids', 'null::uuid[]', 'p_member_ids', 'null::uuid[]'],
    'select * from public.daily_spend(current_date - 60, current_date - 30)'),
-  ('category_usage_counts', 'public.category_usage_counts(date)'::regprocedure,
-   array['p_since', '(current_date - 90)'],
+  ('category_usage_counts', 'public.category_usage_counts(date,uuid)'::regprocedure,
+   array['p_since', '(current_date - 90)', 'p_member_id', 'null::uuid'],
    'select * from public.category_usage_counts()');
 
 select unalike(tests.explain(tests.body(fn, subs)), '%Seq Scan on transactions%', name || ': no seq scan on transactions') from r order by name;

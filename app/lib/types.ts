@@ -36,4 +36,6 @@ export interface TransactionItem {
   /** Wallet name, or "From → To" for transfers. */
   walletLabel: string;
   occurredOn: IsoDate;
+  /** Owner of the spend; used for the Me / Family filter. */
+  memberId?: string;
 }

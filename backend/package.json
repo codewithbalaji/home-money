@@ -13,7 +13,8 @@
     "./schemas": "./src/schemas/index.ts",
     "./testing": "./src/testing/index.ts",
     "./supabase": "./src/supabase.ts",
-    "./api": "./src/api/index.ts"
+    "./api": "./src/api/index.ts",
+    "./notifications": "./src/notifications/plan.ts"
   },
   "scripts": {
     "db:start": "supabase start",
@@ -27,6 +28,7 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@vitest/coverage-v8": "5.1.2",
     "fast-check": "4.11.0",
     "supabase": "3.4.0",

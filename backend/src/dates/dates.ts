@@ -18,6 +18,10 @@ export interface DateRange {
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** Short month names per UI language (same as `mobileMonths` in the i18n files); English by default. */
+const MONTHS_BY_LANGUAGE: Record<string, readonly string[]> = {
+  ta: ["ஜன", "பிப்", "மார்", "ஏப்", "மே", "ஜூன்", "ஜூலை", "ஆக", "செப்", "அக்", "நவ", "டிச"],
+};
 
 const pad = (n: number, w = 2): string => String(n).padStart(w, "0");
 
@@ -129,6 +133,13 @@ export function fyLabel(date: IsoDate | Date, fyStartMonth: number, timeZone?: s
 export interface DatePrefs {
   date_format: DateFormat;
   timezone?: string;
+  /** UI locale ("ta-IN"); only changes the month name in "D MMM YYYY". Omitted or unknown: English. */
+  locale?: string | null;
+}
+
+function monthNames(locale: string | null | undefined): readonly string[] {
+  const language = locale?.toLowerCase().split(/[-_]/)[0];
+  return (language && MONTHS_BY_LANGUAGE[language]) || MONTHS;
 }
 
 /** Format a calendar date per the member's `date_format`. Date instances use `prefs.timezone`. */
@@ -140,7 +151,7 @@ export function formatDate(date: IsoDate | Date, prefs: DatePrefs): string {
     case "DD-MM-YYYY":
       return `${pad(d)}-${pad(m)}-${y}`;
     case "D MMM YYYY":
-      return `${d} ${MONTHS[m - 1]} ${y}`;
+      return `${d} ${monthNames(prefs.locale)[m - 1]} ${y}`;
     case "MM/DD/YYYY":
       return `${pad(m)}/${pad(d)}/${y}`;
     case "YYYY-MM-DD":

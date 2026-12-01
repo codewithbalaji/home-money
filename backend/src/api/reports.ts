@@ -8,6 +8,11 @@ export interface ReportFilter {
   to: string;
   walletIds?: string[];
   memberIds?: string[];
+  /**
+   * Only `cashflowSeries` uses it: 1 = calendar months, 2-28 = cycles starting that day.
+   * Omitted = the household's `cycle_start_day`.
+   */
+  cycleStartDay?: number;
 }
 
 function args(f: ReportFilter) {
@@ -66,7 +71,9 @@ export async function cashflowSeries(
   client: HomeMoneyClient,
   f: ReportFilter,
 ): Promise<CashflowMonth[]> {
-  return unwrap(await client.rpc("cashflow_series", args(f))).map((r) => ({
+  return unwrap(
+    await client.rpc("cashflow_series", { ...args(f), p_cycle_start_day: f.cycleStartDay }),
+  ).map((r) => ({
     month: r.month,
     incomeMinor: fromDb(r.income_minor),
     expenseMinor: fromDb(r.expense_minor),
@@ -170,5 +177,85 @@ export async function walletBalances(
     isArchived: r.is_archived,
     openingBalanceMinor: fromDb(r.opening_balance_minor),
     balanceMinor: fromDb(r.balance_minor),
+  }));
+}
+
+export interface IncomeBySourceRow {
+  month: string; // first day of month
+  categoryId: string;
+  categoryName: string;
+  amountMinor: bigint;
+  txnCount: number;
+  /** Per category, across ALL months of the range (zero months included). */
+  avgMonthlyMinor: bigint;
+  minMonthlyMinor: bigint;
+  maxMonthlyMinor: bigint;
+}
+
+/** Income per month x income category (zero months filled) with avg/min/max per category. */
+export async function incomeBySource(
+  client: HomeMoneyClient,
+  f: ReportFilter,
+): Promise<IncomeBySourceRow[]> {
+  return unwrap(await client.rpc("income_by_source", args(f))).map((r) => ({
+    month: r.month,
+    categoryId: r.category_id,
+    categoryName: r.category_name,
+    amountMinor: fromDb(r.amount_minor),
+    txnCount: r.txn_count,
+    avgMonthlyMinor: fromDb(r.avg_monthly_minor),
+    minMonthlyMinor: fromDb(r.min_monthly_minor),
+    maxMonthlyMinor: fromDb(r.max_monthly_minor),
+  }));
+}
+
+export interface MemberCategoryCell {
+  memberId: string;
+  displayName: string;
+  categoryId: string;
+  categoryName: string;
+  kind: CategoryKind;
+  amountMinor: bigint;
+  txnCount: number;
+}
+
+/** Member x category totals (income and expense; non-zero cells only). */
+export async function memberCategoryMatrix(
+  client: HomeMoneyClient,
+  f: ReportFilter,
+): Promise<MemberCategoryCell[]> {
+  return unwrap(await client.rpc("member_category_matrix", args(f))).map((r) => ({
+    memberId: r.member_id,
+    displayName: r.display_name,
+    categoryId: r.category_id,
+    categoryName: r.category_name,
+    kind: r.kind,
+    amountMinor: fromDb(r.amount_minor),
+    txnCount: r.txn_count,
+  }));
+}
+
+export interface PivotYearRow {
+  categoryId: string;
+  categoryName: string;
+  groupKey: string;
+  kind: CategoryKind;
+  /** 12 amounts; index 0 = the month of `fyStart`. */
+  monthTotalsMinor: bigint[];
+  totalMinor: bigint;
+  /** total / months elapsed so far in the year (12 for a finished year). */
+  avgMinor: bigint;
+}
+
+/** Year summary for the 12 months starting at the month of `fyStart` (YYYY-MM-DD). */
+export async function pivotYear(client: HomeMoneyClient, fyStart: string): Promise<PivotYearRow[]> {
+  return unwrap(await client.rpc("pivot_year", { p_fy_start: fyStart })).map((r) => ({
+    categoryId: r.category_id,
+    categoryName: r.category_name,
+    groupKey: r.group_key,
+    kind: r.kind,
+    monthTotalsMinor: r.month_totals.map((n) => fromDb(n)),
+    totalMinor: fromDb(r.total_minor),
+    avgMinor: fromDb(r.avg_minor),
   }));
 }

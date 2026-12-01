@@ -33,7 +33,8 @@ import {
 } from "./index";
 import { newAnonClient, newUser, signInAs } from "./integration-utils";
 
-const today = new Date().toISOString().slice(0, 10);
+// household-local "today" (the seed is relative to Asia/Kolkata)
+const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const longAgo = "2000-01-01";
 
 async function expectApiError(p: Promise<unknown>, code: string) {
@@ -56,7 +57,7 @@ describe("seed household (Example Family)", () => {
     expect(ctx?.household.name).toBe("Example Family");
     expect(ctx?.member.role).toBe("admin");
     expect(ctx?.settings.gold_unit).toBe("sovereign");
-    expect(ctx?.settings.gold_rate_22k_minor_per_g).toBeNull();
+    expect(ctx?.settings.gold_rate_22k_minor_per_g).toBe(720_000n); // seeded Phase 2 gold rate
     expect(ctx?.preferences?.number_system).toBe("indian");
   });
 
@@ -65,7 +66,7 @@ describe("seed household (Example Family)", () => {
     const wallets = await listWallets(lakshmi);
     expect(typeof wallets[0]?.openingBalanceMinor).toBe("bigint");
     expect(await listCategories(lakshmi, { kind: "income" })).toHaveLength(6);
-    expect(await listCategories(lakshmi, { kind: "expense" })).toHaveLength(27);
+    expect(await listCategories(lakshmi, { kind: "expense" })).toHaveLength(28);
     const members = await listMembers(lakshmi);
     expect(members.map((m) => m.displayName).sort()).toEqual([
       "Arun",
@@ -157,6 +158,16 @@ describe("seed household (Example Family)", () => {
     const counts = await categoryUsageCounts(lakshmi);
     expect(counts.size).toBeGreaterThan(5);
     expect([...counts.values()].every((n) => n > 0)).toBe(true);
+  });
+
+  it("categoryUsageCounts can be limited to one member (and keeps the string form)", async () => {
+    const all = await categoryUsageCounts(lakshmi, { since: longAgo });
+    const priya = (await listMembers(lakshmi)).find((m) => m.displayName === "Priya");
+    const mine = await categoryUsageCounts(lakshmi, { since: longAgo, memberId: priya?.id });
+    const sum = (m: Map<string, number>) => [...m.values()].reduce((a, b) => a + b, 0);
+    expect(sum(mine)).toBeGreaterThan(0);
+    expect(sum(mine)).toBeLessThan(sum(all));
+    expect(sum(await categoryUsageCounts(lakshmi, longAgo))).toBe(sum(all));
   });
 
   it("non-admin cannot create invites", async () => {

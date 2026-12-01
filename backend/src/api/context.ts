@@ -23,6 +23,8 @@ export interface MyContext {
   member: Member;
   /** null only for a member created before preferences existed (should not happen). */
   preferences: MemberPreferencesRow | null;
+  /** ISO time the household deletion was requested (purged 7 days later), or null. */
+  deletionRequestedAt: string | null;
 }
 
 export function mapSettings(s: HouseholdSettingsRow): HouseholdSettings {
@@ -43,11 +45,13 @@ export async function getMyContext(client: HomeMoneyClient): Promise<MyContext |
     settings: HouseholdSettingsRow;
     member: Member;
     preferences: MemberPreferencesRow | null;
+    deletion_requested_at?: string | null;
   };
   return {
     household: c.household,
     settings: mapSettings(c.settings),
     member: c.member,
     preferences: c.preferences,
+    deletionRequestedAt: c.deletion_requested_at ?? c.household.deletion_requested_at ?? null,
   };
 }

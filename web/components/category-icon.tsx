@@ -30,7 +30,7 @@ import {
 import { cn } from "@/lib/utils";
 
 /** lucide icon names stored on categories. Unknown names fall back to a tag. Add icons here as needed. */
-const ICONS: Record<string, LucideIcon> = {
+export const ICONS: Record<string, LucideIcon> = {
   banknote: Banknote,
   bus: Bus,
   car: Car,
@@ -57,6 +57,9 @@ const ICONS: Record<string, LucideIcon> = {
   wifi: Wifi,
   wrench: Wrench,
 };
+
+/** Curated names for the category icon picker (aliases excluded). */
+export const CATEGORY_ICON_NAMES = Object.keys(ICONS).filter((n) => n !== "home");
 
 // Full class strings so Tailwind can see them. Tint = hue at 12% opacity.
 const TONES: Record<CategoryColorToken, string> = {

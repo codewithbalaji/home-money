@@ -1,7 +1,7 @@
 import type { QuickAddData, QuickAddInput, QuickAddSource } from "./types";
 
 /**
- * MOCK DATA SOURCE — placeholder until real `@home-money/backend/api` calls exist.
+ * MOCK DATA SOURCE — tests only (the app uses `api-source.ts`).
  * Nothing here is persisted; names are the example family from docs, not real people.
  */
 const data: QuickAddData = {
@@ -53,6 +53,7 @@ const data: QuickAddData = {
   ],
   frequency: { "c-snacks": 21, "c-grocery": 14, "c-petrol": 9, "c-food": 6, "c-recharge": 3 },
   defaults: { memberId: "m-mom", walletId: "w-mom-upi" },
+  requireNoteAboveMinor: null,
 };
 
 let counter = 0;
@@ -65,5 +66,21 @@ export const mockQuickAddSource: QuickAddSource = {
     counter += 1;
     return { id: `mock-${counter}` };
   },
+  async get(id: string) {
+    return {
+      id,
+      kind: "expense" as const,
+      amountMinor: 15000n,
+      memberId: "m-mom",
+      occurredOn: "2026-12-01",
+      note: "Evening tea",
+      categoryId: "c-snacks",
+      walletId: "w-mom-upi",
+      fromWalletId: null,
+      toWalletId: null,
+    };
+  },
+  async update() {},
   async remove() {},
+  async restore() {},
 };

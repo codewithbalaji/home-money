@@ -26,6 +26,7 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  ...(process.env.NEXT_DIST_DIR ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   transpilePackages: ["@home-money/backend"],
   async headers() {
     return [

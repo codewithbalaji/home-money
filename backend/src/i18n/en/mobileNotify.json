@@ -1,0 +1,54 @@
+{
+  "mobileNotify": {
+    "channels": {
+      "reminders": "Daily reminders",
+      "bills": "Bills and EMIs",
+      "loans": "Loans and gold auctions",
+      "summary": "Monthly summary"
+    },
+    "settings": {
+      "note": "Reminders follow your household time zone and are never sent during quiet hours.",
+      "deviceOff": "Notifications are off for this device",
+      "deviceOffHint": "Turn them on to get reminders on this phone",
+      "enable": "Turn on",
+      "openSettings": "Open phone settings",
+      "unsupported": "Push reminders need an installed app build. Expo Go cannot receive them.",
+      "setupMissing": "Push is not set up for this build yet",
+      "test": "Send test notification",
+      "testHint": "Shows a notification on this phone in a few seconds",
+      "testTitle": "Home Money",
+      "testBody": "Reminders are working on this phone."
+    },
+    "lock": {
+      "title": "App lock",
+      "row": "App lock",
+      "off": "Off",
+      "biometric": "Fingerprint or face",
+      "pin": "PIN",
+      "lockAfter": "Lock after",
+      "immediately": "Immediately",
+      "after1": "1 minute",
+      "after5": "5 minutes",
+      "biometricUnavailable": "Set up a fingerprint or face unlock in your phone settings first",
+      "biometricPrompt": "Confirm it is you",
+      "setPinTitle": "Set a PIN",
+      "setPinHint": "Choose 4 to 6 digits",
+      "confirmPinTitle": "Confirm your PIN",
+      "confirmPinHint": "Enter the same PIN again",
+      "pinMismatch": "The PINs did not match. Try again.",
+      "pinSaved": "PIN saved",
+      "unlockTitle": "Home Money is locked",
+      "enterPin": "Enter your PIN",
+      "wrongPin": "Wrong PIN. {count, plural, one {# try} other {# tries}} left.",
+      "cooldown": "Too many wrong tries. Try again in {seconds} seconds.",
+      "useBiometric": "Use fingerprint or face",
+      "tryAgain": "Try again",
+      "forgotPin": "Forgot PIN? Sign out",
+      "signOutHint": "Signing out removes the PIN from this phone. Sign in again to set a new one.",
+      "delete": "Delete",
+      "ok": "OK",
+      "digit": "Digit {digit}",
+      "pinDots": "{filled} of {total} digits entered"
+    }
+  }
+}

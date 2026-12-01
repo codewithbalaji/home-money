@@ -8,6 +8,12 @@
 
 create schema seed_tmp;
 
+-- "Today" in the household timezone (Asia/Kolkata), not the server's UTC date, so data near
+-- midnight IST is consistent with what the app shows.
+create function seed_tmp.today() returns date language sql stable as $$
+  select (now() at time zone 'Asia/Kolkata')::date
+$$;
+
 -- Auth users (bcrypt via pgcrypto). Token columns must be '' (not null) for GoTrue.
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -101,7 +107,7 @@ begin
   join public.members m on m.display_name = v.member
   where w.member_id = m.id and w.name = v.wallet;
 
-  for d in select g::date from generate_series(current_date - 91, current_date, interval '1 day') g loop
+  for d in select g::date from generate_series(seed_tmp.today() - 91, seed_tmp.today(), interval '1 day') g loop
     dom := extract(day from d)::int;
     dow := extract(dow from d)::int;
     mo := extract(month from d)::int;
@@ -206,9 +212,175 @@ begin
   where id in (select id from public.transactions where kind = 'expense' order by occurred_on desc, id limit 2);
 end $$;
 
-drop schema seed_tmp cascade;
+-- =============================================================================
+-- PHASE 2/3 SEED (fake): loans, bills, assets, gold rates, balance checks, budgets, goals.
+-- Builds on the Phase 1 history above: its Home loan EMI / Gold loan / Phone EMI / WiFi /
+-- Electricity / Maintenance payments become debt- and bill-linked transactions (with
+-- principal/interest splits). The home-loan EMI is set to the real 20-year amortised EMI.
+-- =============================================================================
+do $$
+declare
+  hid uuid;
+  lak uuid;
+  lak_bank uuid;
+  arun_bank uuid;
+  c_rent uuid;
+  a_flat uuid; a_chain uuid; a_bangles uuid; a_fd uuid;
+  d_home uuid; d_gold uuid; d_phone uuid; d_friend uuid;
+  b_eb uuid; b_wifi uuid; b_home uuid; b_gold uuid; b_phone uuid; b_maint uuid;
+  emi_home bigint;
+  r record;
+  o bigint;
+  v_int bigint;
+  nd date;
+  k int;
+  e bigint;
+  m0 date := date_trunc('month', seed_tmp.today())::date;
+begin
+  select id into hid from public.households where name = 'Example Family';
+  select m.id into lak from public.members m where m.household_id = hid and m.display_name = 'Lakshmi';
+  select w.id into lak_bank from public.wallets w where w.member_id = lak and w.name = 'Bank (UPI)';
+  select w.id into arun_bank from public.wallets w
+    join public.members m on m.id = w.member_id where m.display_name = 'Arun' and w.name = 'Bank (UPI)';
+  select id into c_rent from public.categories where household_id = hid and kind = 'income' and name = 'Rent';
 
--- =============================================================================
--- PHASE 2 SEED (loans, bills, assets, budgets, goals) -- added by a later migration/agent.
--- Planned: home loan, one gold loan with auction date, phone EMI, rental property asset.
--- =============================================================================
+  -- Gold rates (Rs/g in minor units): 22k 7,200 / 24k 7,855
+  update public.household_settings
+     set gold_rate_22k_minor_per_g = 720000, gold_rate_24k_minor_per_g = 785500,
+         gold_rate_updated_on = seed_tmp.today()
+   where household_id = hid;
+
+  -- Assets: rented 2BHK flat, 8 sovereigns of gold (chain pledged), savings
+  insert into public.assets (household_id, kind, name, value_minor, status, rent_category_id)
+  values (hid, 'property', '2BHK flat (rented)', 450000000, 'held', c_rent) returning id into a_flat;
+  insert into public.assets (household_id, kind, name, gold_grams, gold_purity, status)
+  values (hid, 'gold', 'Gold chain (5 sovereign)', 40, 22, 'pledged') returning id into a_chain;
+  insert into public.assets (household_id, kind, name, gold_grams, gold_purity, status)
+  values (hid, 'gold', 'Gold bangles (3 sovereign)', 24, 22, 'held') returning id into a_bangles;
+  insert into public.assets (household_id, kind, name, value_minor, status)
+  values (hid, 'savings', 'Emergency fund (FD)', 15000000, 'held') returning id into a_fd;
+
+  -- Six months of valuation history for the net-worth chart
+  for k in 1..6 loop
+    insert into public.asset_valuations (household_id, asset_id, valued_on, value_minor) values
+      (hid, a_flat, (seed_tmp.today() - make_interval(months => k))::date,
+         case when k <= 2 then 450000000 when k <= 4 then 440000000 else 430000000 end),
+      (hid, a_chain, (seed_tmp.today() - make_interval(months => k))::date, 40 * (720000 - 4000 * k)),
+      (hid, a_bangles, (seed_tmp.today() - make_interval(months => k))::date, 24 * (720000 - 4000 * k)),
+      (hid, a_fd, (seed_tmp.today() - make_interval(months => k))::date, 15000000 - 500000 * k)
+    on conflict (asset_id, valued_on) do nothing;
+  end loop;
+
+  -- Debts
+  emi_home := round(250000000 * (0.085 / 12) * power(1 + 0.085 / 12, 240)
+                    / (power(1 + 0.085 / 12, 240) - 1));
+  insert into public.debts (household_id, kind, name, lender, principal_minor, interest_rate_bps,
+                            emi_minor, tenure_months, start_on)
+  values (hid, 'home_loan', 'Home loan', 'Example Bank', 250000000, 850, emi_home, 240, seed_tmp.today() - 400)
+  returning id into d_home;
+  insert into public.debts (household_id, kind, name, lender, principal_minor, interest_rate_bps,
+                            emi_minor, start_on, due_on, auction_on, pledged_asset_id)
+  values (hid, 'gold_loan', 'Gold loan - chain', 'Example Finance', 21000000, 1200, 210000,
+          seed_tmp.today() - 320, seed_tmp.today() + 20, seed_tmp.today() + 45, a_chain)
+  returning id into d_gold;
+  insert into public.debts (household_id, kind, name, lender, principal_minor, interest_rate_bps,
+                            emi_minor, tenure_months, start_on)
+  values (hid, 'emi', 'Phone EMI', 'Example Bank', 2499 * 12 * 100, 0, 249900, 12, seed_tmp.today() - 92)
+  returning id into d_phone;
+  insert into public.debts (household_id, kind, name, lender, principal_minor, interest_rate_bps, start_on)
+  values (hid, 'friend', 'Friend loan - Kumar', 'Kumar', 5000000, 0, seed_tmp.today() - 60)
+  returning id into d_friend;
+
+  -- Bills (next_due_on = next occurrence after today / after the payment already booked)
+  insert into public.bills (household_id, name, category_id, amount_minor, is_amount_variable,
+                            frequency, due_day, next_due_on, default_wallet_id)
+  select hid, v.name, c.id, v.amt, v.var, v.freq::public.bill_frequency, v.due, seed_tmp.today(), lak_bank
+  from (values
+    ('EB bill (electricity)', 'Electricity', 200000, true,  'bimonthly', 15),
+    ('WiFi',                  'WiFi',          99900, false, 'monthly',   8),
+    ('Society maintenance',   'Maintenance',  150000, false, 'monthly',   6),
+    ('Home loan EMI',         'Home loan EMI', emi_home, false, 'monthly', 5),
+    ('Gold loan interest',    'Gold loan',    210000, false, 'monthly',   7),
+    ('Phone EMI',             'Other EMI',    249900, false, 'monthly',  10)
+  ) v(name, cat, amt, var, freq, due)
+  join public.categories c on c.household_id = hid and c.kind = 'expense' and c.name = v.cat;
+
+  for r in select b.id, b.name, b.frequency, b.due_day from public.bills b where b.household_id = hid loop
+    nd := make_date(extract(year from seed_tmp.today())::int, extract(month from seed_tmp.today())::int,
+                    least(r.due_day, extract(day from (m0 + interval '1 month - 1 day'))::int));
+    while nd <= seed_tmp.today() or (r.frequency = 'bimonthly' and extract(month from nd)::int % 2 = 0) loop
+      nd := private.next_due_on(nd, 'monthly', r.due_day);
+    end loop;
+    update public.bills set next_due_on = nd where id = r.id;
+  end loop;
+  select id into b_eb from public.bills where household_id = hid and name like 'EB bill%';
+  select id into b_wifi from public.bills where household_id = hid and name = 'WiFi';
+  select id into b_maint from public.bills where household_id = hid and name = 'Society maintenance';
+  select id into b_home from public.bills where household_id = hid and name = 'Home loan EMI';
+  select id into b_gold from public.bills where household_id = hid and name = 'Gold loan interest';
+  select id into b_phone from public.bills where household_id = hid and name = 'Phone EMI';
+  update public.bills set debt_id = d_home where id = b_home;
+  update public.bills set debt_id = d_gold where id = b_gold;
+  update public.bills set debt_id = d_phone where id = b_phone;
+
+  -- Link the Phase 1 payments to their bills
+  update public.transactions t set bill_id = b_eb from public.categories c
+   where c.id = t.category_id and t.household_id = hid and c.name = 'Electricity' and t.deleted_at is null;
+  update public.transactions t set bill_id = b_wifi from public.categories c
+   where c.id = t.category_id and t.household_id = hid and c.name = 'WiFi' and t.deleted_at is null;
+  update public.transactions t set bill_id = b_maint from public.categories c
+   where c.id = t.category_id and t.household_id = hid and c.name = 'Maintenance' and t.deleted_at is null;
+
+  -- Debt-linked payments with splits (past months), oldest first so interest follows the balance
+  for r in select t.id from public.transactions t join public.categories c on c.id = t.category_id
+            where t.household_id = hid and c.name = 'Home loan EMI' and t.deleted_at is null
+            order by t.occurred_on loop
+    select outstanding_minor into o from public.debts where id = d_home;
+    v_int := round(o * 850 / 120000.0);
+    update public.transactions set amount_minor = emi_home, debt_id = d_home, bill_id = b_home where id = r.id;
+    insert into public.debt_payment_splits (household_id, transaction_id, principal_minor, interest_minor)
+    values (hid, r.id, emi_home - v_int, v_int);
+  end loop;
+  for r in select t.id, t.amount_minor from public.transactions t join public.categories c on c.id = t.category_id
+            where t.household_id = hid and c.name = 'Gold loan' and t.deleted_at is null loop
+    update public.transactions set debt_id = d_gold, bill_id = b_gold where id = r.id;
+    insert into public.debt_payment_splits (household_id, transaction_id, principal_minor, interest_minor)
+    values (hid, r.id, 0, r.amount_minor);  -- interest-only
+  end loop;
+  for r in select t.id, t.amount_minor from public.transactions t join public.categories c on c.id = t.category_id
+            where t.household_id = hid and c.name = 'Other EMI' and t.note = 'Phone EMI' and t.deleted_at is null loop
+    update public.transactions set debt_id = d_phone, bill_id = b_phone where id = r.id;
+    insert into public.debt_payment_splits (household_id, transaction_id, principal_minor, interest_minor)
+    values (hid, r.id, r.amount_minor, 0);
+  end loop;
+
+  -- Friend loan: one part-payment through the RPC (acts as Lakshmi)
+  perform set_config('request.jwt.claim.sub', (select user_id::text from public.members where id = lak), false);
+  perform public.record_debt_payment(d_friend, 1000000, 1000000, 0, lak_bank, seed_tmp.today() - 20, 'Part repayment');
+
+  -- Balance checks through the RPC: two clean ones, one with a Rs 300 gap on Arun's bank
+  select balance_minor into e from public.wallet_balances(seed_tmp.today() - 30) where wallet_id = lak_bank;
+  perform public.record_balance_check(lak_bank, seed_tmp.today() - 30, greatest(e, 0));
+  select balance_minor into e from public.wallet_balances(seed_tmp.today() - 7) where wallet_id = lak_bank;
+  perform public.record_balance_check(lak_bank, seed_tmp.today() - 7, greatest(e, 0));
+  select balance_minor into e from public.wallet_balances(seed_tmp.today() - 10) where wallet_id = arun_bank;
+  perform public.record_balance_check(arun_bank, seed_tmp.today() - 10, greatest(e - 30000, 0));
+  perform set_config('request.jwt.claim.sub', '', false);
+
+  -- Budgets: this month and last month
+  insert into public.budgets (household_id, category_id, month, limit_minor)
+  select hid, c.id, mm.m, v.lim * 100
+  from (values ('Grocery', 15000), ('Vegetables & Milk', 5000), ('Food outside', 6000),
+               ('Snacks & Tea', 2500), ('Petrol', 5000), ('Online orders', 3000),
+               ('Shopping – Clothes', 3000), ('Electricity', 2500)) v(cat, lim)
+  join public.categories c on c.household_id = hid and c.kind = 'expense' and c.name = v.cat
+  cross join (values (m0), ((m0 - interval '1 month')::date)) mm(m);
+
+  -- Goals
+  insert into public.goals (household_id, name, target_minor, debt_id, target_on)
+  values (hid, 'Close the gold loan', 21000000, d_gold, seed_tmp.today() + 270);
+  insert into public.goals (household_id, name, target_minor, saved_minor, target_on)
+  values (hid, 'Emergency fund (6 months)', 30000000, 15000000, seed_tmp.today() + 365);
+end $$;
+
+drop schema seed_tmp cascade;

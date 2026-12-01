@@ -9,10 +9,11 @@ import { Card } from "@/components/ui/card";
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; notice?: string }>;
 }) {
   const [t, app] = await Promise.all([getTranslations("webAuth"), getTranslations("app")]);
-  const { error } = await searchParams;
+  const { error, notice } = await searchParams;
+  const p4 = notice === "accountDeleted" ? await getTranslations("webP4.login") : null;
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -20,6 +21,11 @@ export default async function LoginPage({
         <h1 className="text-page font-semibold">{t("loginTitle")}</h1>
         <p className="text-small text-muted-foreground">{t("loginSubtitle")}</p>
       </header>
+      {p4 ? (
+        <p role="status" className="rounded-md border border-border px-3 py-2 text-small">
+          {p4("accountDeleted")}
+        </p>
+      ) : null}
       <Card>
         <AuthForm
           mode="login"

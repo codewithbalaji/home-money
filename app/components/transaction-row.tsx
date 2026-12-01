@@ -4,7 +4,16 @@ import type { TransactionItem } from "../lib/types";
 import { AmountText } from "./amount-text";
 import { CategoryIcon } from "./category-icon";
 
-export function TransactionRow({ tx, onPress }: { tx: TransactionItem; onPress?: () => void }) {
+export function TransactionRow({
+  tx,
+  onPress,
+  pending = false,
+}: {
+  tx: TransactionItem;
+  onPress?: () => void;
+  /** Saved on this phone, not synced yet. */
+  pending?: boolean;
+}) {
   const { t } = useTranslation();
   const title = tx.category?.name ?? t("mobile.kind.transfer");
   const meta = [tx.memberName, tx.walletLabel].join(" · ");
@@ -23,6 +32,13 @@ export function TransactionRow({ tx, onPress }: { tx: TransactionItem; onPress?:
           {meta}
         </Text>
       </View>
+      {pending ? (
+        <View className="rounded-control border border-warning px-2 py-1">
+          <Text className="font-inter-medium text-caption text-warning">
+            {t("mobileP4.pending")}
+          </Text>
+        </View>
+      ) : null}
       <AmountText minor={tx.amountMinor} kind={tx.kind} />
     </Pressable>
   );

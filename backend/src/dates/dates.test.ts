@@ -162,3 +162,22 @@ describe("formatTime", () => {
     expect(() => formatTime("nope", { time_format: "24h" })).toThrow();
   });
 });
+
+describe("formatDate month names follow the UI locale", () => {
+  const base = { date_format: "D MMM YYYY" as const };
+  it("keeps English by default and for English locales", () => {
+    expect(formatDate("2026-12-01", base)).toBe("1 Dec 2026");
+    expect(formatDate("2026-12-01", { ...base, locale: "en-IN" })).toBe("1 Dec 2026");
+    expect(formatDate("2026-12-01", { ...base, locale: null })).toBe("1 Dec 2026");
+    expect(formatDate("2026-12-01", { ...base, locale: "fr-FR" })).toBe("1 Dec 2026");
+  });
+  it("uses Tamil month names for ta locales", () => {
+    expect(formatDate("2026-12-01", { ...base, locale: "ta-IN" })).toBe("1 டிச 2026");
+    expect(formatDate("2026-04-09", { ...base, locale: "ta" })).toBe("9 ஏப் 2026");
+  });
+  it("does not change numeric formats", () => {
+    expect(formatDate("2026-12-01", { date_format: "DD/MM/YYYY", locale: "ta-IN" })).toBe(
+      "01/12/2026",
+    );
+  });
+});

@@ -1,0 +1,32 @@
+name: keepalive
+
+# Supabase free projects pause after 7 days without activity. A weekly REST ping keeps it awake.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase REST endpoint
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_PUBLISHABLE_KEY}" ]; then
+            echo "SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY secrets are not set" >&2
+            exit 1
+          fi
+          # Any authenticated-free request that reaches Postgres counts as activity.
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            "${SUPABASE_URL%/}/rest/v1/households?select=id&limit=1")
+          echo "HTTP ${code}"
+          # 200 (empty result under RLS) or 401/403 still prove the project is awake.
+          case "${code}" in 2*|401|403) exit 0 ;; *) exit 1 ;; esac

@@ -1,0 +1,259 @@
+{
+  "mobileOnboarding": {
+    "continue": "Continue",
+    "displayName": "Your name",
+    "household": {
+      "title": "Set up your home",
+      "body": "Pick your country and we'll fill in currency, time zone and formats. You can change any of it later.",
+      "defaultName": "Our Home",
+      "name": "Household name",
+      "presetNote": "Currency, time zone, financial year and week start follow your country.",
+      "moreOptions": "More options",
+      "lessOptions": "Fewer options",
+      "create": "Create household",
+      "haveCode": "I have an invite code"
+    },
+    "join": {
+      "title": "Join with a code",
+      "body": "Ask a family member for the 6-character invite code.",
+      "codeLabel": "Invite code",
+      "codeProgress": "{count} of {total} characters",
+      "submit": "Join household",
+      "needAccount": "Create an account first, then enter your code."
+    },
+    "wallets": {
+      "title": "Your wallets",
+      "body": "Rename these, add more, and enter what's in each today. Opening balances can be 0.",
+      "none": "No wallets yet."
+    },
+    "done": {
+      "title": "You're all set",
+      "body": "Invite your family so everyone logs to the same household.",
+      "codeLabel": "Invite code",
+      "validity": "Valid for 7 days. Works once.",
+      "share": "Share code",
+      "copy": "Copy code",
+      "finish": "Go to Home",
+      "shareMessage": "Join our family on Home Money. Install the app and enter this invite code: {code}",
+      "inviteFailed": "Couldn't create an invite code. You can make one later in Settings, Members."
+    },
+    "errors": {
+      "invalidInviteCode": "That code isn't right. Check it and try again.",
+      "inviteExpired": "That code has expired. Ask for a new one.",
+      "inviteUsed": "That code was already used. Ask for a new one.",
+      "alreadyInHousehold": "You're already in a household.",
+      "notAuthenticated": "Please sign in again.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "mobileSettings": {
+    "common": {
+      "search": "Search",
+      "required": "This is required.",
+      "comingSoon": "Coming soon",
+      "adminOnly": "Only household admins can change this."
+    },
+    "errors": {
+      "generic": "Couldn't save that. Please try again.",
+      "currencyLocked": "Currency can't change once there are transactions.",
+      "notAllowed": "You don't have permission to do that.",
+      "conflict": "That already exists."
+    },
+    "index": {
+      "me": "Me",
+      "household": "Household",
+      "profileLabel": "Profile, {name}"
+    },
+    "preferences": {
+      "title": "Preferences",
+      "display": "Display",
+      "language": "Language",
+      "english": "English",
+      "tamilSoon": "Tamil is coming",
+      "automatic": "Automatic",
+      "dateFormat": "Date format",
+      "timeFormat": "Time format",
+      "numberStyle": "Number style",
+      "shortAmounts": "Short amounts",
+      "shortAmountsHint": "Show 1.25L instead of 1,25,000 in charts and tiles",
+      "theme": "Theme",
+      "quickAdd": "Quick Add",
+      "defaultWallet": "Default wallet",
+      "defaultPayment": "Default payment method",
+      "startScreen": "Open app on",
+      "haptics": "Haptic feedback",
+      "privacy": "Privacy and security",
+      "hideAmounts": "Hide amounts",
+      "hideAmountsHint": "Show dots until you tap an amount",
+      "appLock": "App lock",
+      "syncNote": "Changes apply right away and follow you to your other devices."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "daily": "Daily nudge",
+      "dailyHint": "A reminder to log today's spends",
+      "dailyTime": "Nudge time",
+      "bills": "Bill and EMI reminders",
+      "debtDates": "Loan due dates",
+      "debtDatesHint": "Includes gold loan auction warnings",
+      "monthly": "Monthly summary",
+      "quiet": "Quiet hours",
+      "quietOn": "Pause notifications at night",
+      "quietFrom": "From",
+      "quietTo": "To",
+      "note": "Your choices are saved now. Reminders themselves arrive in a later update."
+    },
+    "household": {
+      "title": "Household",
+      "name": "Household name",
+      "country": "Country",
+      "countryHint": "Resets time zone, financial year and week start to that country's defaults",
+      "currency": "Currency",
+      "currencyLocked": "Locked because you have transactions",
+      "calendar": "Calendar",
+      "timezone": "Time zone",
+      "fyStart": "Financial year starts",
+      "weekStart": "Week starts on",
+      "cycleDay": "Month starts on day",
+      "cycleHint": "Use 25 if your salary arrives on the 25th",
+      "gold": "Gold",
+      "goldUnit": "Gold unit",
+      "goldRate22": "Gold rate, 22K per gram",
+      "goldRate24": "Gold rate, 24K per gram",
+      "notSet": "Not set",
+      "rateUpdated": "Updated {date}",
+      "privacy": "Spending",
+      "visibility": "Personal spend visibility",
+      "visibilityHint": "Who sees each member's personal-category spends. Totals always count.",
+      "noteAbove": "Note required above",
+      "noteAboveHint": "Quick Add asks for a note on big spends",
+      "off": "Off",
+      "reminderTime": "Default reminder time",
+      "note": "Changing time zone or month start only changes how entries are grouped. Nothing stored is rewritten."
+    },
+    "members": {
+      "title": "Members",
+      "invite": "Create invite code",
+      "inviteTitle": "Invite code",
+      "addManaged": "Add member without a phone",
+      "managedName": "Name",
+      "managed": "Managed",
+      "inactive": "Inactive",
+      "makeAdmin": "Admin",
+      "active": "Active",
+      "activeHint": "Inactive members can't sign in; their entries stay",
+      "selfNote": "You can't change your own role or status",
+      "copied": "Code copied",
+      "note": "Managed members have no login; you log their spends for them.",
+      "role": {
+        "admin": "Admin",
+        "member": "Member"
+      }
+    },
+    "wallets": {
+      "title": "Wallets",
+      "add": "Add wallet",
+      "edit": "Edit wallet",
+      "name": "Wallet name",
+      "opening": "Opening balance ({currency})",
+      "amountInvalid": "Enter a valid amount.",
+      "archive": "Archive wallet",
+      "none": "No wallets yet.",
+      "balanceCheckSoon": "Checking a wallet against your bank balance is coming soon."
+    },
+    "categories": {
+      "title": "Categories",
+      "expense": "Expense",
+      "income": "Income",
+      "add": "Add category",
+      "edit": "Edit category",
+      "name": "Category name",
+      "hide": "Hide category",
+      "unhide": "Show category",
+      "hidden": "Hidden",
+      "none": "No categories.",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down"
+    },
+    "assets": {
+      "title": "Assets",
+      "body": "Property, gold and savings arrive in a later update."
+    },
+    "profile": {
+      "title": "Profile",
+      "displayName": "Display name",
+      "avatar": "Avatar emoji",
+      "avatarHint": "Optional. Shown next to your name.",
+      "noAvatar": "None",
+      "avatarInvalid": "Use a single emoji.",
+      "color": "Colour",
+      "colorN": "Colour {n}",
+      "account": "Account",
+      "email": "Email",
+      "changePassword": "Change password",
+      "newPassword": "New password",
+      "passwordChanged": "Password changed",
+      "signOutAll": "Sign out of all devices",
+      "deleteSoon": "Deleting your account is coming soon."
+    },
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "weekStart": {
+      "monday": "Monday",
+      "sunday": "Sunday",
+      "saturday": "Saturday"
+    },
+    "goldUnit": {
+      "gram": "Gram",
+      "sovereign": "Sovereign (8 g)",
+      "tola": "Tola"
+    },
+    "visibility": {
+      "everyone": "Everyone",
+      "admins": "Admins only",
+      "self": "Only the member"
+    },
+    "theme": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "startScreen": {
+      "home": "Home",
+      "add": "Quick Add",
+      "history": "History"
+    },
+    "payment": {
+      "upi": "UPI",
+      "cash": "Cash",
+      "card": "Card",
+      "bank_transfer": "Bank transfer"
+    },
+    "numberSystem": {
+      "indian": "Indian (1,25,000)",
+      "international": "International (125,000)"
+    },
+    "timeFormat": {
+      "h12": "12-hour",
+      "h24": "24-hour"
+    },
+    "walletKind": {
+      "cash": "Cash",
+      "bank": "Bank / UPI",
+      "card": "Card",
+      "other": "Other"
+    }
+  }
+}
