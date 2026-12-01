@@ -37,7 +37,7 @@ Where we stopped and how to continue on another machine.
 
 ## Known machine gaps (this WSL laptop)
 
-- Playwright Chromium needs `sudo apt install libnspr4 libnss3 libasound2t64` (or `sudo pnpm --filter web exec playwright install-deps chromium`) — e2e fails with exit 127 until then. CI installs deps itself.
+- Playwright system libs installed (2026-12-01); `pnpm --filter web test:e2e` passes. On a new machine: `sudo apt install libnspr4 libnss3 libasound2t64`.
 - No JDK 17 / Android SDK (APK builds).
 - No `github-personal` SSH alias (current key works).
 
