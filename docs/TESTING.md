@@ -60,6 +60,17 @@ Config: projects for Desktop Chrome + Pixel 7 viewport; `webServer` runs `next d
 ### Maestro (app, before each APK release)
 - `quick-add.yaml`, `history-delete-undo.yaml`, `sign-in.yaml`.
 
+## Performance
+
+Budgets are in ARCHITECTURE.md § 7.5. They are tested, not assumed:
+
+- **DB perf tests (pgTAP)** — `backend/supabase/tests/90_perf_*.test.sql`. Each test, inside its transaction, bulk-generates a fake household with ~100k transactions (`generate_series`, Example-Family-style data only), runs `analyze`, then for every RPC and list query:
+  - asserts the plan uses the expected index (e.g. `EXPLAIN (format json)` contains `Index Scan`/`Index Only Scan` and no `Seq Scan` on `transactions`), run as an authenticated user so RLS is part of the plan;
+  - `performs_ok(query, 50)` — under 50 ms.
+- **RLS policy lint** — CI runs `supabase db lint` on the local stack; before migrations deploy to the cloud project, the Supabase Performance + Security Advisors must show no warnings (un-wrapped `auth.uid()`, unindexed foreign keys, RLS off).
+- **Web bundle** — CI fails if the OpenNext worker exceeds 3 MiB compressed (`wrangler deploy --dry-run`) or a route's first-load JS exceeds 200 KB gzip (`next build` output).
+- **Manual before each release** — Overview response time from India on the deployed site; app cold start to cached data on a mid-range Android (< 1 s).
+
 ## Commands
 
 ```bash
@@ -75,8 +86,9 @@ maestro test app/.maestro          # emulator running
 
 1. Install (pnpm cache) → `biome ci` → `typecheck`.
 2. Unit tests (Vitest, jest-expo) with coverage.
-3. `supabase start` → `supabase db reset` → `supabase test db` → `supabase db lint`.
-4. Playwright against local stack; upload report on failure.
+3. `supabase start` → `supabase db reset` → `supabase test db` (incl. perf tests) → `supabase db lint`.
+4. Web build size checks (worker < 3 MiB, first-load JS ≤ 200 KB/route).
+5. Playwright against local stack; upload report on failure.
 
 ## Test data rules
 

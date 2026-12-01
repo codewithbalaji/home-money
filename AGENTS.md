@@ -19,6 +19,7 @@ A family money tracker: members log income/expenses (mostly UPI, some cash), tra
 | Mobile screen | `docs/MOBILE.md` |
 | Schema / SQL / RLS | `docs/DATA_MODEL.md` |
 | Infra / libs | `docs/ARCHITECTURE.md`, `docs/decisions/` |
+| Queries, RPCs, lists, loading | `docs/ARCHITECTURE.md` § 7 Performance |
 | Tests | `docs/TESTING.md` |
 | What to build next | `docs/ROADMAP.md` |
 
@@ -52,7 +53,7 @@ pnpm --filter backend db:types    # regenerate src/database.types.ts
 pnpm --filter backend test:db     # supabase test db (pgTAP)
 ```
 
-Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, plus `test:db` if SQL changed and `test:e2e` if a web flow changed.
+Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, plus `test:db` (incl. perf tests) if SQL changed and `test:e2e` if a web flow changed.
 
 ## Non-negotiable rules
 
@@ -79,6 +80,16 @@ Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, p
 - After schema changes run `db:types` and commit the generated file.
 - Soft delete transactions (`deleted_at`); hard delete nothing financial.
 - Never use the secret (`service_role`) key in web or app code; clients use only the publishable (anon) key. It exists only in edge functions / CI secrets.
+
+### Performance
+Full rules + budgets: `docs/ARCHITECTURE.md` § 7. The short version:
+- **No custom API server / no Next.js API routes as a data proxy.** Web reads in Server Components, writes via Server Actions or optimistic mutations; app calls Supabase directly; secrets/3rd-party/push go in Edge Functions (ADR 0002).
+- **One round trip per screen.** Summaries and reports are Postgres RPCs; related rows via PostgREST embedding — never a query per row.
+- **RLS must be fast:** `(select auth.uid())`, `private.is_household_member()` helper, index every policy and foreign-key column.
+- Name columns (no `select('*')`), keyset pagination (no deep `offset`), avoid exact counts.
+- Every new RPC or list query ships with a perf test on the 100k-row perf dataset: index scan, < 50 ms (TESTING.md § Performance).
+- Web: `"use client"` only on interactive leaves, `<Suspense>` per block, charts lazy-loaded, no client fetch waterfalls.
+- App: optimistic Quick Add, persisted query cache (no spinner when cached data exists), FlashList for lists.
 
 ### Code
 - TypeScript strict, no `any`, no non-null `!` without a comment explaining why.

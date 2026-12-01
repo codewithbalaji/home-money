@@ -44,7 +44,8 @@ Where we stopped and how to continue on another machine.
 ## Next steps
 
 1. User reviews Phase 0 on branch `phase-0` (open a PR or merge to `main`). CI has not yet run on GitHub — check the first run.
-2. Phase 1 per `docs/ROADMAP.md`: migrations (households, members, invites, wallets, categories, transactions) + RLS + pgTAP first, then auth/onboarding, Quick Add, lists, overview, settings.
+2. Before/with the first Phase 1 migration: add the perf-test dataset + `90_perf_*.test.sql` pattern, and the web bundle-size check to `ci.yml` (rules in ARCHITECTURE.md § 7, TESTING.md § Performance — docs updated 2026-12-01, CI not yet).
+3. Phase 1 per `docs/ROADMAP.md`: migrations (households, members, invites, wallets, categories, transactions) + RLS + pgTAP first, then auth/onboarding, Quick Add, lists, overview, settings.
 
 ## Family context
 
