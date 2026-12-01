@@ -1,0 +1,51 @@
+# ── Private family data (NEVER commit) ─────────────────────────
+docs/private/
+*.private.md
+
+# ── Secrets ───────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+.dev.vars
+*.keystore
+*.jks
+credentials.json
+
+# ── Dependencies & build output ───────────────────────────────
+node_modules/
+.turbo/
+dist/
+build/
+coverage/
+
+# web (Next.js + OpenNext + Cloudflare)
+web/.next/
+web/.open-next/
+web/.wrangler/
+web/next-env.d.ts
+
+# app (Expo / React Native)
+app/.expo/
+app/android/
+app/ios/
+*.apk
+*.aab
+
+# backend (Supabase)
+backend/supabase/.temp/
+backend/supabase/.branches/
+
+# ── Testing ───────────────────────────────────────────────────
+playwright-report/
+test-results/
+blob-report/
+.maestro/screenshots/
+
+# ── OS / editor ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
