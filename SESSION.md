@@ -43,6 +43,16 @@ Where we stopped and how to continue on another machine.
 - APK proof build works (`cd app && npx expo prebuild -p android && cd android && ./gradlew assembleRelease` with `JAVA_HOME=~/.local/android/jdk17`, `ANDROID_HOME=~/.local/android/sdk`) → `app/android/app/build/outputs/apk/release/app-release.apk` (104 MB universal, debug-signed, local Supabase URL). For the family build: restrict ABIs to `arm64-v8a,armeabi-v7a` (≈⅓ size, via `expo-build-properties` / `reactNativeArchitectures`), production `EXPO_PUBLIC_SUPABASE_*`, release keystore.
 - Web e2e for account deletion needs the Edge Function served locally (`pnpm --filter @home-money/backend exec supabase functions serve`); CI's e2e job should start it too.
 
+## Phone preview (in progress, 2026-12-01)
+
+Owner switched WSL to mirrored networking so a phone on the same Wi-Fi can reach the dev servers. After the restart, the next session should:
+1. Start Docker + `pnpm --filter @home-money/backend db:start` (seed already loaded; `db:reset` if needed).
+2. Find the PC's Wi-Fi IP (`ip -4 addr` in mirrored mode shows it) and set `EXPO_PUBLIC_SUPABASE_URL=http://<LAN-IP>:54321` in `app/.env.local` (keep the publishable key).
+3. Start web: `pnpm --filter web exec next dev --port 3000` → http://localhost:3000.
+4. Start app: `cd app && npx expo start --lan` → owner scans the QR in Expo Go (SDK 58). Push + some native features don't work in Expo Go.
+5. If the phone can't connect: Windows firewall / Hyper-V firewall rule for ports 8081 and 54321.
+Demo logins: lakshmi@example.com (admin), ravi@, arun@, priya@example.com — password `password123`.
+
 ## Next steps (owner actions — see `docs/DEPLOYMENT.md` checklist)
 
 1. Review branch `phase-1`, open a PR to `main` so CI runs, merge.
