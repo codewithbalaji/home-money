@@ -115,7 +115,10 @@ test("transactions: note search finds a unique note", async ({ page }) => {
 
   await page.goto("/transactions?period=2026-11-20");
   await expect(page.getByText("Plain milk e2e").locator("visible=true").first()).toBeVisible();
+  // Wait for hydration: typing before React attaches is lost (seen on the slower pixel-7 run).
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Search notes").fill("zebra");
+  await expect(page).toHaveURL(/[?&]q=zebra/);
   await expect(page.getByText("Zebra stripe e2e").locator("visible=true").first()).toBeVisible();
   await expect(page.getByText("Plain milk e2e")).toHaveCount(0);
   const results = await new AxeBuilder({ page }).analyze();
