@@ -5,10 +5,10 @@
   "type": "module",
   "exports": {
     "./design": "./src/design/tokens.ts",
-    "./i18n/en.json": "./src/i18n/en.json",
     "./money": "./src/money/index.ts",
     "./dates": "./src/dates/index.ts",
-    "./locale": "./src/locale/index.ts"
+    "./locale": "./src/locale/index.ts",
+    "./i18n": "./src/i18n/index.ts"
   },
   "scripts": {
     "db:start": "supabase start",

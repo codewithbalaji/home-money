@@ -1,7 +1,7 @@
-import type messages from "@home-money/backend/i18n/en.json";
+import type { Messages } from "@home-money/backend/i18n";
 
 declare module "next-intl" {
   interface AppConfig {
-    Messages: typeof messages;
+    Messages: Messages;
   }
 }

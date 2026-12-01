@@ -91,7 +91,7 @@ src/
   locale/             country presets (currency, tz, date format, FY start…), resolvePrefs()
   finance/            emi(), amortize(), payoffDate(), sipFutureValue(), goldValue()
   dates/              household-tz "today", cycle/FY boundaries, formatDate/Time, bill next-due
-  i18n/en.json        all UI strings (ICU format)
+  i18n/en/*.json      all UI strings (ICU format), one file per area
   design/tokens.ts    colors, spacing, radii
 ```
 Pure functions only — no React — so web, app, and edge functions can all use them.

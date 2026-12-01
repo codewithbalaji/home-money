@@ -18,6 +18,6 @@ pnpm --filter web deploy     # Cloudflare
 ## Notes
 
 - Theme CSS variables live in `app/globals.css` and mirror `@home-money/backend/design` tokens; `lib/theme.test.ts` fails on drift. shadcn variables (`--primary`, `--card`, `--ring`, …) alias the token variables.
-- Copy comes from `@home-money/backend/i18n/en.json` via next-intl (`i18n/request.ts`); no hard-coded strings in components.
+- Copy comes from `@home-money/backend/i18n` via next-intl (`i18n/request.ts`); no hard-coded strings in components.
 - Playwright needs Chromium system libs on Linux: `pnpm --filter web exec playwright install --with-deps chromium` (needs sudo).
 - Copy `.env.example` to `.env.local` for Supabase settings.

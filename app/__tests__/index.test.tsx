@@ -1,4 +1,4 @@
-import en from "@home-money/backend/i18n/en.json";
+import { en } from "@home-money/backend/i18n";
 import { render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "../lib/i18n";
