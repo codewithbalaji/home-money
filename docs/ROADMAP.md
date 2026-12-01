@@ -4,11 +4,11 @@ Small, shippable phases. Each phase ends with something the family actually uses
 
 ## Phase 0 — Foundation (≈ 1 week)
 - [x] Docs: product, design, architecture, data model, web/mobile plans, testing, deployment
-- [ ] Root: pnpm workspace, Turborepo, Biome, tsconfig base, Lefthook, `.env.example`s
-- [ ] `backend/`: `supabase init`, package `@home-money/backend` skeleton, money helpers + tests
-- [ ] `web/`: Next.js 16 + Tailwind 4 + shadcn/ui + OpenNext Cloudflare, hello page deployed to `workers.dev`
-- [ ] `app/`: Expo SDK 58 + Expo Router + NativeWind, hello screen, first local APK build
-- [ ] CI: lint, typecheck, Vitest, pgTAP, Playwright skeleton
+- [x] Root: pnpm workspace, Turborepo, Biome, tsconfig base, Lefthook, `.env.example`s
+- [x] `backend/`: `supabase init`, package `@home-money/backend` skeleton, money helpers + tests
+- [ ] `web/`: Next.js 16 + Tailwind 4 + shadcn/ui + OpenNext Cloudflare, hello page deployed to `workers.dev` — *scaffolded + OpenNext build OK; deploy pending (cloud deferred)*
+- [ ] `app/`: Expo SDK 58 + Expo Router + NativeWind, hello screen, first local APK build — *scaffolded, runs in Expo Go; APK pending (no JDK/SDK yet)*
+- [x] CI: lint, typecheck, Vitest, pgTAP, Playwright skeleton
 - [ ] Supabase cloud project created + linked
 
 ## Phase 1 — MVP: "Know where money goes" (≈ 2–3 weeks)

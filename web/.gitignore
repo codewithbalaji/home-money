@@ -1,0 +1,11 @@
+.next/
+.open-next/
+.wrangler/
+coverage/
+test-results/
+playwright-report/
+next-env.d.ts
+cloudflare-env.d.ts
+.env*.local
+.dev.vars
+*.tsbuildinfo

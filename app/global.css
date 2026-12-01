@@ -1,0 +1,4 @@
+/* biome-ignore-all lint/suspicious/noUnknownAtRules: Tailwind v3 directives (NativeWind v4) */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

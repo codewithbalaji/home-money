@@ -1,0 +1,30 @@
+{
+  "name": "@home-money/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./design": "./src/design/tokens.ts",
+    "./i18n/en.json": "./src/i18n/en.json",
+    "./money": "./src/money/index.ts",
+    "./dates": "./src/dates/index.ts",
+    "./locale": "./src/locale/index.ts"
+  },
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > src/database.types.ts",
+    "test:db": "supabase test db",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "4.11.0",
+    "supabase": "3.4.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

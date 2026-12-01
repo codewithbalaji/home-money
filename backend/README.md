@@ -8,12 +8,14 @@ Two things live here:
 - Data model & RLS: [../docs/DATA_MODEL.md](../docs/DATA_MODEL.md)
 - Architecture: [../docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md)
 
-> Not scaffolded yet — see ROADMAP Phase 0.
+Shared modules (pure TS, no React): `@home-money/backend/money`, `/dates`, `/locale` (country presets + `resolvePrefs`), plus `/design` tokens and `/i18n/en.json`. Money is `bigint` minor units; dates are `YYYY-MM-DD` strings. The Supabase CLI (v3) is a devDependency and uses `supabase/config.jsonc`.
 
 ```bash
-pnpm --filter backend db:start     # supabase start (Docker)
-pnpm --filter backend db:reset     # migrations + seed
-pnpm --filter backend db:types     # regenerate src/database.types.ts
-pnpm --filter backend test         # Vitest (src)
-pnpm --filter backend test:db      # pgTAP
+pnpm --filter @home-money/backend db:start     # supabase start (Docker)
+pnpm --filter @home-money/backend db:reset     # migrations + seed
+pnpm --filter @home-money/backend db:types     # regenerate src/database.types.ts
+pnpm --filter @home-money/backend test         # Vitest (src)
+pnpm --filter @home-money/backend test:db      # pgTAP
+pnpm --filter @home-money/backend test:coverage   # Vitest + coverage
+pnpm --filter @home-money/backend typecheck
 ```
