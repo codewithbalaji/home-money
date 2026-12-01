@@ -1,4 +1,4 @@
-import { colors, fontSizes, radii } from "@home-money/backend/design";
+import { categoryColors, colors, fontSizes, radii } from "@home-money/backend/design";
 import type { Config } from "tailwindcss";
 
 /** Every colour resolves to a CSS variable that lib/theme.ts fills from the shared tokens. */
@@ -7,10 +7,10 @@ const themeColors = Object.fromEntries(
 );
 
 const config: Config = {
-  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   presets: [require("nativewind/preset")],
   theme: {
-    colors: { transparent: "transparent", ...themeColors },
+    colors: { transparent: "transparent", ...themeColors, ...categoryColors },
     borderRadius: {
       none: "0",
       control: `${radii.control}px`,

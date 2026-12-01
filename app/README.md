@@ -16,3 +16,21 @@ pnpm --filter app test                                # jest-expo
 maestro test .maestro                                 # e2e on emulator
 eas build --local -p android --profile production     # APK
 ```
+
+## Supabase connection
+
+Copy `.env.example` to `.env.local` (gitignored). Values come from `pnpm --filter @home-money/backend exec supabase status -o env` (`API_URL` -> `EXPO_PUBLIC_SUPABASE_URL`, `PUBLISHABLE_KEY` -> `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`). Only the publishable key ever goes in the app.
+
+| Where the app runs | `EXPO_PUBLIC_SUPABASE_URL` |
+|---|---|
+| iOS simulator / web | `http://127.0.0.1:54321` |
+| Android emulator | `http://10.0.2.2:54321` |
+| Phone on the LAN (Expo Go) | `http://<PC LAN IP>:54321` (WSL2: use the Windows host IP; allow port 54321 through the firewall) |
+
+Google sign-in uses PKCE with the `homemoney://` scheme: add `homemoney://**` (and the Expo Go `exp://` URL while testing) to the Supabase redirect allow-list and configure the Google provider.
+
+## Structure
+
+- `app/` routes: `(auth)`, `(onboarding)`, `(tabs)` (Home, Report, Plan, Settings + center FAB), `add` (Quick Add modal), `history`, `transaction/[id]`. Route guard: `lib/auth/route.ts` (`resolveRoute`) used in `app/_layout.tsx`.
+- `lib/` providers and helpers: `query.tsx` (persisted TanStack cache), `settings.tsx` (`useSettings().money/date`), `theme-provider.tsx`, `auth/`, `quick-add/` (data seam; mock source today).
+- `components/` UI kit (tokens only).

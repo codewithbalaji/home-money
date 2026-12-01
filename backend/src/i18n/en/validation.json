@@ -1,0 +1,46 @@
+{
+  "validation": {
+    "id": { "invalid": "Pick a valid option." },
+    "date": { "required": "Choose a date.", "invalid": "That date is not valid." },
+    "note": { "tooLong": "Keep the note under 200 characters." },
+    "name": { "required": "Enter a name.", "tooLong": "That name is too long." },
+    "currency": { "invalid": "Enter a 3-letter currency code." },
+    "country": { "invalid": "Enter a 2-letter country code." },
+    "timezone": { "invalid": "Choose a timezone." },
+    "locale": { "invalid": "Choose a language." },
+    "time": { "invalid": "Enter a time like 21:00." },
+    "icon": { "required": "Choose an icon." },
+    "amount": {
+      "required": "Enter an amount.",
+      "invalid": "Enter a valid amount.",
+      "positive": "Amount must be more than zero."
+    },
+    "rate": { "invalid": "Enter a valid interest rate." },
+    "enum": { "invalid": "Choose one of the options." },
+    "category": { "required": "Choose a category." },
+    "cycleDay": { "invalid": "Pick a day between 1 and 28." },
+    "dueDay": { "invalid": "Pick a day between 1 and 31." },
+    "remind": { "invalid": "Remind between 0 and 30 days before." },
+    "tenure": { "invalid": "Enter a tenure in months." },
+    "grams": {
+      "invalid": "Enter grams with up to 3 decimals.",
+      "required": "Enter the weight in grams."
+    },
+    "purity": {
+      "invalid": "Purity must be 22 or 24 carat.",
+      "required": "Choose the gold purity."
+    },
+    "month": { "firstDay": "Use the first day of the month." },
+    "inviteCode": {
+      "required": "Enter the invite code.",
+      "invalid": "Invite codes have 6 letters or digits."
+    },
+    "transaction": {
+      "toWalletRequired": "Choose the wallet to transfer to.",
+      "sameWallet": "Pick a different wallet to transfer to.",
+      "transferNoCategory": "Transfers do not have a category.",
+      "toWalletOnlyTransfer": "Only transfers go to another wallet."
+    },
+    "debtPayment": { "splitMismatch": "Principal and interest must add up to the amount." }
+  }
+}

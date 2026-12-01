@@ -1,0 +1,126 @@
+{
+  "mobile": {
+    "tabs": {
+      "home": "Home",
+      "report": "Report",
+      "add": "Add",
+      "plan": "Plan",
+      "settings": "Settings"
+    },
+    "common": {
+      "close": "Close",
+      "back": "Back",
+      "save": "Save",
+      "cancel": "Cancel",
+      "undo": "Undo",
+      "loading": "Loading",
+      "comingSoon": "This screen is coming soon.",
+      "hiddenAmount": "Amount hidden"
+    },
+    "auth": {
+      "signInTitle": "Welcome back",
+      "signInSubtitle": "Sign in to see your family's money.",
+      "signUpTitle": "Create your account",
+      "signUpSubtitle": "One account for you. Your family joins with a code.",
+      "email": "Email",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "signIn": "Sign in",
+      "signUp": "Create account",
+      "google": "Continue with Google",
+      "or": "or",
+      "noAccount": "New here? Create an account",
+      "haveAccount": "Already have an account? Sign in",
+      "haveCode": "Have an invite code?",
+      "signOut": "Sign out",
+      "checkEmail": "Check your email to confirm your account, then sign in.",
+      "errors": {
+        "emailRequired": "Enter your email.",
+        "emailInvalid": "That email doesn't look right.",
+        "passwordRequired": "Enter your password.",
+        "passwordShort": "Use at least {min, plural, one {# character} other {# characters}}.",
+        "passwordMismatch": "The passwords don't match.",
+        "generic": "Something went wrong. Please try again.",
+        "oauthCancelled": "Google sign-in was cancelled."
+      },
+      "join": {
+        "title": "Join a household",
+        "body": "Enter the 6-character code your family shared."
+      }
+    },
+    "onboarding": {
+      "householdTitle": "Set up your household",
+      "householdBody": "Create a household or join one with an invite code. This step is coming soon."
+    },
+    "home": {
+      "title": "Home"
+    },
+    "report": {
+      "title": "Report"
+    },
+    "plan": {
+      "title": "Plan"
+    },
+    "settings": {
+      "title": "Settings"
+    },
+    "history": {
+      "title": "History"
+    },
+    "transaction": {
+      "title": "Transaction"
+    },
+    "empty": {
+      "noSpendsToday": "No spends today.",
+      "addOne": "Add one"
+    },
+    "kind": {
+      "expense": "Expense",
+      "income": "Income",
+      "transfer": "Move"
+    },
+    "amount": {
+      "expenseLabel": "{amount}, expense",
+      "incomeLabel": "{amount}, income",
+      "transferLabel": "{amount}, move"
+    },
+    "keypad": {
+      "backspace": "Delete last digit"
+    },
+    "category": {
+      "frequent": "Frequent",
+      "all": "All categories",
+      "more": "More",
+      "moreCount": "{count, plural, one {# more} other {# more}}"
+    },
+    "quickAdd": {
+      "title": "Quick Add",
+      "amountLabel": "Amount",
+      "save": "Save {amount}",
+      "saveDisabledHint": "Enter an amount and pick a category.",
+      "saveDisabledMove": "Enter an amount and pick both wallets.",
+      "from": "From",
+      "to": "To",
+      "wallet": "Wallet",
+      "member": "Who",
+      "date": "Date",
+      "today": "Today",
+      "note": "Add note",
+      "notePlaceholder": "Note",
+      "added": "Added {amount} · {category}",
+      "moved": "Moved {amount} · {from} to {to}",
+      "mockNotice": "Demo data: saving is not connected yet.",
+      "pickWallet": "Choose wallet",
+      "pickMember": "Choose member",
+      "pickCategory": "Choose category",
+      "error": "Could not save. Your entry is still here, try again.",
+      "retry": "Try again"
+    },
+    "wallet": {
+      "label": "{owner} · {name}"
+    },
+    "stat": {
+      "vsPrevious": "{direction, select, up {Up} down {Down} other {Same}} {percent}% vs {period}"
+    }
+  }
+}

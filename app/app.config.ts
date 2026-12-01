@@ -11,7 +11,7 @@ const config: ExpoConfig = {
     package: "money.home.app",
     versionCode: 1,
   },
-  plugins: ["expo-router", "expo-font"],
+  plugins: ["expo-router", "expo-font", "expo-secure-store", "expo-web-browser"],
   experiments: { typedRoutes: true },
 };
 

@@ -8,7 +8,12 @@
     "./money": "./src/money/index.ts",
     "./dates": "./src/dates/index.ts",
     "./locale": "./src/locale/index.ts",
-    "./i18n": "./src/i18n/index.ts"
+    "./i18n": "./src/i18n/index.ts",
+    "./finance": "./src/finance/index.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./supabase": "./src/supabase.ts",
+    "./api": "./src/api/index.ts"
   },
   "scripts": {
     "db:start": "supabase start",
@@ -18,7 +23,8 @@
     "test:db": "supabase test db",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "5.1.2",
@@ -26,5 +32,9 @@
     "supabase": "3.4.0",
     "typescript": "catalog:",
     "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "zod": "catalog:"
   }
 }

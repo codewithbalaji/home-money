@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
-import { colors } from "@home-money/backend/design";
+import { categoryColors, colors } from "@home-money/backend/design";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
@@ -29,6 +29,13 @@ describe("theme CSS matches design tokens", () => {
       }
     });
   }
+
+  it("category palette", () => {
+    const vars = block(":root");
+    for (const [token, hex] of Object.entries(categoryColors)) {
+      expect(vars.get(token), `--${token}`).toBe(hex.toLowerCase());
+    }
+  });
 
   it("shadcn variables alias tokens", () => {
     const vars = block(":root");
