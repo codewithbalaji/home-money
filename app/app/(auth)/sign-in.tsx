@@ -1,4 +1,3 @@
-import { Link } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -6,6 +5,7 @@ import { Button } from "../../components/button";
 import { GoogleButton } from "../../components/google-button";
 import { Screen } from "../../components/screen";
 import { TextField } from "../../components/text-field";
+import { TextLink } from "../../components/text-link";
 import { type FieldErrors, fieldErrors, signInSchema } from "../../lib/auth/schemas";
 import { getSupabase } from "../../lib/supabase";
 
@@ -63,12 +63,8 @@ export default function SignIn() {
         <Button label={t("mobile.auth.signIn")} onPress={submit} loading={busy} />
       </View>
       <View className="gap-1">
-        <Link href="/sign-up" className="min-h-12 py-3 font-inter-medium text-body text-primary">
-          {t("mobile.auth.noAccount")}
-        </Link>
-        <Link href="/join" className="min-h-12 py-3 font-inter-medium text-body text-primary">
-          {t("mobile.auth.haveCode")}
-        </Link>
+        <TextLink href="/sign-up" label={t("mobile.auth.noAccount")} />
+        <TextLink href="/join" label={t("mobile.auth.haveCode")} />
       </View>
     </Screen>
   );

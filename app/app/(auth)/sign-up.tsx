@@ -1,4 +1,3 @@
-import { Link } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
@@ -6,6 +5,7 @@ import { Button } from "../../components/button";
 import { GoogleButton } from "../../components/google-button";
 import { Screen } from "../../components/screen";
 import { TextField } from "../../components/text-field";
+import { TextLink } from "../../components/text-link";
 import {
   type FieldErrors,
   fieldErrors,
@@ -84,9 +84,7 @@ export default function SignUp() {
         {notice ? <Text className="font-sans text-small text-text">{notice}</Text> : null}
         <Button label={t("mobile.auth.signUp")} onPress={submit} loading={busy} />
       </View>
-      <Link href="/sign-in" className="min-h-12 py-3 font-inter-medium text-body text-primary">
-        {t("mobile.auth.haveAccount")}
-      </Link>
+      <TextLink href="/sign-in" label={t("mobile.auth.haveAccount")} />
     </Screen>
   );
 }

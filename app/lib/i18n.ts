@@ -1,3 +1,4 @@
+import "./intl-polyfills";
 import * as messages from "@home-money/backend/i18n";
 import { en } from "@home-money/backend/i18n";
 import i18n from "i18next";
