@@ -19,6 +19,7 @@ A family money tracker: members log income/expenses (mostly UPI, some cash), tra
 | Mobile screen | `docs/MOBILE.md` |
 | Schema / SQL / RLS | `docs/DATA_MODEL.md` |
 | Infra / libs | `docs/ARCHITECTURE.md`, `docs/decisions/` |
+| Queries, RPCs, lists, loading | `docs/ARCHITECTURE.md` § 7 Performance |
 | Tests | `docs/TESTING.md` |
 | What to build next | `docs/ROADMAP.md` |
 
@@ -37,7 +38,7 @@ docs/      product + engineering docs
 
 Workspace packages: `web`, `app`, `@home-money/backend`. Web and app import shared code **only** from `@home-money/backend` — never from each other.
 
-## Commands (once scaffolded)
+## Commands
 
 ```bash
 pnpm install
@@ -46,13 +47,15 @@ pnpm lint / pnpm format           # Biome
 pnpm typecheck                    # tsc across workspaces
 pnpm test                         # Vitest (backend/src, web) + jest-expo (app)
 pnpm test:e2e                     # Playwright (web)
-pnpm --filter backend db:start    # supabase start
-pnpm --filter backend db:reset    # re-apply migrations + seed
-pnpm --filter backend db:types    # regenerate src/database.types.ts
-pnpm --filter backend test:db     # supabase test db (pgTAP)
+pnpm --filter @home-money/backend db:start    # supabase start
+pnpm --filter @home-money/backend db:reset    # re-apply migrations + seed
+pnpm --filter @home-money/backend db:types    # regenerate src/database.types.ts
+pnpm --filter @home-money/backend test:db     # supabase test db (pgTAP)
+pnpm --filter @home-money/backend test:integration  # api vs local Supabase
+pnpm --filter web check:bundle --routes            # first-load JS ≤ 200 KB/route
 ```
 
-Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, plus `test:db` if SQL changed and `test:e2e` if a web flow changed.
+Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, plus `test:db` (incl. perf tests) if SQL changed and `test:e2e` if a web flow changed.
 
 ## Non-negotiable rules
 
@@ -80,12 +83,22 @@ Before saying a task is done: `pnpm lint && pnpm typecheck && pnpm test` pass, p
 - Soft delete transactions (`deleted_at`); hard delete nothing financial.
 - Never use the secret (`service_role`) key in web or app code; clients use only the publishable (anon) key. It exists only in edge functions / CI secrets.
 
+### Performance
+Full rules + budgets: `docs/ARCHITECTURE.md` § 7. The short version:
+- **No custom API server / no Next.js API routes as a data proxy.** Web reads in Server Components, writes via Server Actions or optimistic mutations; app calls Supabase directly; secrets/3rd-party/push go in Edge Functions (ADR 0002).
+- **One round trip per screen.** Summaries and reports are Postgres RPCs; related rows via PostgREST embedding — never a query per row.
+- **RLS must be fast:** `(select auth.uid())`, `private.is_household_member()` helper, index every policy and foreign-key column.
+- Name columns (no `select('*')`), keyset pagination (no deep `offset`), avoid exact counts.
+- Every new RPC or list query ships with a perf test on the 100k-row perf dataset: index scan, < 50 ms (TESTING.md § Performance).
+- Web: `"use client"` only on interactive leaves, `<Suspense>` per block, charts lazy-loaded, no client fetch waterfalls.
+- App: optimistic Quick Add, persisted query cache (no spinner when cached data exists), FlashList for lists.
+
 ### Code
 - TypeScript strict, no `any`, no non-null `!` without a comment explaining why.
 - Validate all user input with zod schemas from `@home-money/backend/schemas` (shared by web + app).
 - Data access through TanStack Query hooks; no ad-hoc fetching in components.
 - Server Components by default on web; `"use client"` only where interactivity requires it.
-- All user-facing strings go through i18n (`next-intl` on web, `i18next` on app) with keys in `backend/src/i18n/en.json`. No hard-coded copy. (Tamil comes later; don't block on it.)
+- All user-facing strings go through i18n (`next-intl` on web, `i18next` on app) (+ `i18next-icu`) with keys in `backend/src/i18n/en/<area>.json` (ICU syntax `{name}`, never `{{name}}`). No hard-coded copy. Every key also needs its Tamil translation in `backend/src/i18n/ta/<area>.json` (parity is tested; glossary in `ta/GLOSSARY.md`).
 - Keep it simple. This is a family app — prefer the boring solution. No new dependency without a reason in the PR description; big ones need an ADR in `docs/decisions/`.
 
 ### UI

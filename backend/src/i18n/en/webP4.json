@@ -1,0 +1,44 @@
+{
+  "webP4": {
+    "errors": {
+      "last_admin": "You are the only admin. Make another member an admin first.",
+      "name_mismatch": "The name you typed does not match the household name.",
+      "not_admin": "Only an admin can do that."
+    },
+    "banner": {
+      "label": "Household deletion",
+      "adminText": "This household is scheduled for deletion on {date}. Until then you can cancel it and nothing is lost.",
+      "memberText": "This household is scheduled for deletion on {date}. An admin can still cancel it.",
+      "cancel": "Cancel deletion",
+      "canceled": "Deletion canceled"
+    },
+    "household": {
+      "title": "Delete household",
+      "body": "This schedules your whole household for deletion: members, wallets, transactions, everything. It is kept for 7 days so an admin can cancel, then removed for good. Download a backup first.",
+      "start": "Delete household",
+      "typeName": "Type {name} to confirm",
+      "confirm": "Delete household",
+      "cancel": "Cancel",
+      "adminOnly": "Only an admin can delete the household.",
+      "pendingTitle": "Deletion scheduled",
+      "pendingBody": "Everything is removed on {date}. Cancel any time before then to keep it.",
+      "cancelDeletion": "Cancel deletion",
+      "requested": "Deletion scheduled",
+      "canceled": "Deletion canceled"
+    },
+    "account": {
+      "title": "Delete my account",
+      "body": "This removes your login for good. Your name and entries stay in the household as a member without a login. You cannot undo this.",
+      "start": "Delete my account",
+      "blockedTitle": "You are the only admin",
+      "blockedBody": "Other people still use this household. Make another member an admin under Members, then come back to delete your account.",
+      "typeConfirm": "Type {word} to confirm",
+      "word": "DELETE",
+      "confirm": "Delete my account",
+      "cancel": "Cancel"
+    },
+    "login": {
+      "accountDeleted": "Your account was deleted."
+    }
+  }
+}

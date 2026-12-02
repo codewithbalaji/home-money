@@ -1,0 +1,95 @@
+{
+  "mobileReports": {
+    "keypad": {
+      "decimal": "Decimal point"
+    },
+    "home": {
+      "dueSoon": "Due soon"
+    },
+    "tabs": {
+      "trend": "Trend"
+    },
+    "member": {
+      "all": "All",
+      "filter": "Filter by member"
+    },
+    "trend": {
+      "chartLabel": "Money in and money out for the last 6 months",
+      "barLabel": "{month}: in {income}, out {outflow}, net {net}",
+      "in": "In",
+      "out": "Out",
+      "net": "Net",
+      "month": "Month",
+      "tableLabel": "Money in, out and net by month"
+    },
+    "income": {
+      "bySource": "By source, last 6 months",
+      "row": "{name}: average {avg} a month, lowest {min}, highest {max}",
+      "avg": "Average",
+      "min": "Lowest",
+      "max": "Highest"
+    },
+    "netWorth": {
+      "title": "Net worth",
+      "net": "Assets minus debts",
+      "formula": "{assets} assets − {debts} debts",
+      "change": "{amount} over {months} months",
+      "debts": "Debts",
+      "chartLabel": "Net worth by month"
+    },
+    "assetKind": {
+      "property": "Property",
+      "gold": "Gold",
+      "savings": "Savings",
+      "investment": "Investments",
+      "vehicle": "Vehicles",
+      "other": "Other"
+    },
+    "assets": {
+      "add": "Add asset",
+      "edit": "Edit asset",
+      "name": "Name",
+      "quantity": "Quantity ({unit})",
+      "purity": "{karat}K",
+      "goldValue": "{grams} g · about {value}",
+      "goldNoRate": "Set the gold rate to see the value.",
+      "value": "Value ({currency})",
+      "status": {
+        "held": "Held",
+        "pledged": "Pledged",
+        "sold": "Sold"
+      },
+      "delete": "Delete asset",
+      "confirmDelete": "Tap again to delete",
+      "error": {
+        "name": "Enter a name.",
+        "value": "Enter a valid value.",
+        "quantity": "Enter a valid quantity.",
+        "rate": "Set the gold rate first."
+      },
+      "none": "No assets yet.",
+      "goldRates": "Gold rate (per gram)",
+      "rateUpdated": "Rate updated {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+      "rateNever": "Rate not updated yet",
+      "rateNote": "Changing a rate updates the value of every gold asset."
+    },
+    "balanceCheck": {
+      "title": "Check balance",
+      "expected": "Expected",
+      "actual": "Actual",
+      "gap": {
+        "unlogged": "{amount} unlogged",
+        "extra": "{amount} extra",
+        "match": "Matches"
+      },
+      "book": "Book as Unlogged spend",
+      "booked": "Booked as Unlogged spend",
+      "bookedShort": "Booked",
+      "done": "Done",
+      "amount": "Balance in your bank or UPI app ({currency})",
+      "check": "Check",
+      "history": "Past checks",
+      "expectedActual": "Expected {expected}, actual {actual}"
+    }
+  }
+}

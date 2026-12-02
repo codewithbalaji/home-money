@@ -1,0 +1,96 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint · typecheck · unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm ci:lint
+      - run: pnpm typecheck
+      - run: pnpm test:coverage
+
+  web-bundle:
+    name: Web bundle size
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web build && pnpm --filter web check:bundle --routes
+      - run: pnpm --filter web build:cf && pnpm --filter web check:bundle --worker
+
+  db:
+    name: Database (pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @home-money/backend db:start
+      - run: pnpm --filter @home-money/backend db:reset
+      - run: pnpm --filter @home-money/backend test:db
+      - name: Integration tests (API layer against the local stack)
+        run: |
+          # Integration tests read SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY (defaults are the CLI's
+          # well-known local values; export what this stack reports to be safe).
+          eval "$(pnpm --filter @home-money/backend exec supabase status -o env | grep -E '^(API_URL|PUBLISHABLE_KEY)=')"
+          export SUPABASE_URL="$API_URL"
+          export SUPABASE_PUBLISHABLE_KEY="$PUBLISHABLE_KEY"
+          pnpm --filter @home-money/backend test:integration
+      - run: pnpm --filter @home-money/backend exec supabase db lint --level warning
+
+  e2e:
+    name: Web end-to-end (Playwright)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - name: Start local Supabase + seed
+        run: |
+          pnpm --filter @home-money/backend db:start
+          pnpm --filter @home-money/backend db:reset
+      - name: Write web/.env.local from the local stack
+        run: |
+          eval "$(pnpm --silent --filter @home-money/backend exec supabase status -o env)"
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\n' "$API_URL" "$PUBLISHABLE_KEY" > web/.env.local
+      - name: Serve Edge Functions (delete-account flow)
+        run: |
+          nohup pnpm --filter @home-money/backend exec supabase functions serve > functions.log 2>&1 &
+          sleep 20
+      - run: pnpm --filter web test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report
+          retention-days: 7

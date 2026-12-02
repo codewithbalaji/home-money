@@ -1,70 +1,62 @@
 # SESSION.md — Handoff
 
 Where we stopped and how to continue on another machine.
-**Last updated:** 2026-12-01 · **Stopped at:** docs complete, before Phase 0.
+**Last updated:** 2026-12-01 · **Stopped at:** all phases (0–4) built and tested locally on branch `phase-1`; production rollout needs the owner's accounts.
 
 ## How to resume
 
-1. Copy the **whole `home-money/` folder** to the new machine, including `docs/private/`.
-   `docs/private/` is **gitignored**, so it will NOT come along through git — copy it by hand (USB, cloud drive, `scp`).
-2. Open Claude Code in `home-money/` and say:
+1. Clone the repo, then copy `docs/private/` by hand (gitignored). Set repo-local `git config user.name/user.email` to the personal identity.
+2. `pnpm install` (pnpm 12, Node 24), Docker running.
+3. `pnpm --filter @home-money/backend db:start && pnpm --filter @home-money/backend db:reset`, then copy URL + publishable key from `supabase status -o env` into `web/.env.local` and `app/.env.local`.
+4. Open Claude Code in `home-money/` and say:
    > Read SESSION.md and AGENTS.md, then continue from "Next steps".
-3. Answer the open questions below first.
 
 ## Status
 
 | Area | State |
 |---|---|
-| Product & planning docs | ✅ Done (`docs/`) |
-| Design system | ✅ Done — `docs/DESIGN.md` (shared), `web/DESIGN.md`, `app/DESIGN.md` |
-| Settings spec | ✅ Done — `docs/SETTINGS.md` |
-| Data model | ✅ Done — `docs/DATA_MODEL.md` |
-| Roadmap | ✅ Done — `docs/ROADMAP.md` (Phase 0 → 4) |
-| Code | ❌ Not started — `web/`, `app/`, `backend/` contain only README/DESIGN |
-| Git | `git init` done on `main`, **nothing committed yet** |
+| Backend | ✅ All tables from DATA_MODEL + RLS; RPCs for every report; Edge Functions `send-reminders`, `delete-account`; pg_cron jobs (reminders every 15 min, household purge daily); idempotent writes for offline replay. 480 pgTAP (incl. perf on 100k rows), 145 Vitest, 32 integration tests. |
+| Web | ✅ Every page in WEB.md: auth, onboarding, Overview (all blocks), Transactions (filters, search, edit/undo, CSV), 9 reports, Bills, Loans (+ what-if), Plan (budgets, goals, 4 calculators), Net worth, all Settings incl. data export/import/backup and deletion flows. English + Tamil. Every route ≤ 200 KB first-load JS; worker 2.37 MiB / 3 MiB. 118 Vitest + ~190 Playwright (+axe) tests. |
+| App | ✅ Every screen in MOBILE.md: auth/join/onboarding, Home, Quick Add (keypad, decimals), History (search, swipe delete/undo), Report (expenses/income/trend/net worth), Plan (bills, loans, budgets, goals), Settings (all), push notifications, app lock, offline queue, English + Tamil, icon/splash, update banner. 192 jest tests; Android export + expo-doctor OK. **Not yet run on a real device.** |
+| CI | `.github/workflows/ci.yml` (lint, typecheck, unit, pgTAP, integration, bundle size, Playwright), `deploy-web.yml`, `db-migrate.yml`, `keepalive.yml` — deploy workflows skip until secrets exist. CI has not run on GitHub yet (no PR opened). |
+| Git | Branch `phase-1` pushed (contains phase-0). `main` has only the docs commit. |
 
 ## Decisions already made (don't re-ask)
 
-- Name **home-money**; monorepo with `web/`, `app/`, `backend/`, `docs/` (pnpm + Turborepo).
-- Stack: Next.js 16 + OpenNext → Cloudflare Workers · Expo SDK 58 (Android APK, sideloaded) · Supabase Free · Vitest, Playwright, pgTAP, jest-expo, Maestro · Biome.
-- Each family member has their own login (Google or email/password); invite codes; managed members.
-- Real family data only in `docs/private/` (gitignored); public docs/seeds use the fake "Example Family".
-- English first, i18n ready, Tamil later.
-- Money as `bigint` minor units (`*_minor`); country/currency/timezone/formats are settings with India defaults.
-- Brand: **ink blue `#1F3A5F`**, solid colors, **no gradients / purple / glow / AI-looking UI**. Same brand on web & app.
-- UI reference images (`docs/private/design-refs/`) are for visual quality only — build only what PRODUCT/WEB/MOBILE docs list.
-- Build in phases per `docs/ROADMAP.md`.
-- **GitHub:** `git@github.com:codewithbalaji/home-money.git`, pushed via SSH host alias `github-personal` (remote: `git@github-personal:codewithbalaji/home-money.git`). Repo-local git author: `Balaji D` with the user's personal email (set via `git config user.email` in this repo — re-set it on a new clone; the machine's global identity is a work account).
-- **Agents:** orchestrator = Claude Opus 5.5 (main session); all spawned sub-agents = **Claude Sonnet 5.5** (`model: "sonnet"`). Run as many as the machine handles.
+- Name **home-money**; monorepo `web/`, `app/`, `backend/`, `docs/` (pnpm + Turborepo). MIT license © 2026 Balaji D.
+- Stack: Next.js 16 + OpenNext → Cloudflare Workers · Expo SDK 58 (Android APK, sideloaded) · Supabase Free · Vitest, Playwright, pgTAP, jest-expo, Maestro · Biome · TS 7.
+- No custom API server: web reads in Server Components / writes via Server Actions; app calls Supabase directly; secrets in Edge Functions (ADR 0002 amended). Performance rules: ARCHITECTURE.md §7.
+- Money as `bigint` minor units end-to-end (TS too). Settings with India defaults.
+- Brand ink blue `#1F3A5F`, no gradients/purple/glow. NativeWind 4.x (v5 not stable yet). Charts: Recharts (web, lazy), plain Views/SVG (app).
+- i18n: ICU JSON per area in `backend/src/i18n/{en,ta}/` — Tamil parity is tested.
+- Real family data only in `docs/private/`; seed = fake Example Family (`lakshmi@example.com` / `password123`, local only).
+- Agents: orchestrator Opus 5.5; sub-agents Sonnet 5.5.
 
-## Open questions (ask the user before Phase 0)
+## Known gaps / follow-ups
 
-1. **Scope of the first run:** Phase 0 then review (suggested), or Phase 0 + Phase 1?
-2. **Android APK:** install JDK 17 + Android SDK on the new machine (suggested), or skip APK and use Expo Go for now?
-3. **Cloud:** keep local Supabase (Docker) until end of Phase 1 (suggested), or connect Supabase cloud + Cloudflare now?
+- Real-device testing of the app (Expo dev build or APK): offline queue, Tamil font switch, lock screen, push.
+- Remote push needs `eas init` (projectId) + FCM credentials; Expo Go can't receive remote push.
+- Web transaction list still uses its own query (needs member avatar emoji + 500-row CSV paging) instead of `listTransactions({q})`.
+- Cloudflare worker is at 2.37 MiB of 3 MiB — watch server-side deps.
+- History scrub: confirm no real family data ever entered git history (`git log -p | grep -i <real names>` using `docs/private/family-profile.md`).
+- Screenshots for README/open-source not taken yet.
+- APK proof build works (`cd app && npx expo prebuild -p android && cd android && ./gradlew assembleRelease` with `JAVA_HOME=~/.local/android/jdk17`, `ANDROID_HOME=~/.local/android/sdk`) → `app/android/app/build/outputs/apk/release/app-release.apk` (104 MB universal, debug-signed, local Supabase URL). For the family build: restrict ABIs to `arm64-v8a,armeabi-v7a` (≈⅓ size, via `expo-build-properties` / `reactNativeArchitectures`), production `EXPO_PUBLIC_SUPABASE_*`, release keystore.
+- Web e2e for account deletion needs the Edge Function served locally (`pnpm --filter @home-money/backend exec supabase functions serve`); CI's e2e job should start it too.
 
-## New machine checklist
+## Phone preview (in progress, 2026-12-01)
 
-Verify before starting (on the old laptop these were the gaps):
+Owner switched WSL to mirrored networking so a phone on the same Wi-Fi can reach the dev servers. After the restart, the next session should:
+1. Start Docker + `pnpm --filter @home-money/backend db:start` (seed already loaded; `db:reset` if needed).
+2. Find the PC's Wi-Fi IP (`ip -4 addr` in mirrored mode shows it) and set `EXPO_PUBLIC_SUPABASE_URL=http://<LAN-IP>:54321` in `app/.env.local` (keep the publishable key).
+3. Start web: `pnpm --filter web exec next dev --port 3000` → http://localhost:3000.
+4. Start app: `cd app && npx expo start --lan` → owner scans the QR in Expo Go (SDK 58). Push + some native features don't work in Expo Go.
+5. If the phone can't connect: Windows firewall / Hyper-V firewall rule for ports 8081 and 54321.
+Demo logins: lakshmi@example.com (admin), ravi@, arun@, priya@example.com — password `password123`.
 
-- [ ] Node.js 24 LTS + pnpm 9+ (`corepack enable`)
-- [ ] Docker running (local Supabase needs ~2 GB RAM)
-- [ ] Supabase CLI and Wrangler — install as **project devDependencies** (the old laptop had broken Windows-npm copies on PATH under WSL)
-- [ ] JDK 17 + Android SDK (`ANDROID_HOME`) — if building APKs
-- [ ] SSH key for the personal GitHub account + `github-personal` host alias in `~/.ssh/config`; repo-local `git config user.name/user.email` set to the personal identity
-- [ ] ≥ 8 GB RAM recommended for parallel agents + Supabase + builds
+## Next steps (owner actions — see `docs/DEPLOYMENT.md` checklist)
 
-## Next steps
-
-1. Answer the open questions.
-2. Run **Phase 0** from `docs/ROADMAP.md` with Sonnet sub-agents, roughly:
-   - Root tooling: pnpm workspace, Turborepo, Biome, `tsconfig.base.json`, Lefthook, `.env.example`s, CI workflow files.
-   - `backend/`: `supabase init`, `@home-money/backend` package (money, dates, locale presets, design tokens) + Vitest tests.
-   - `web/`: Next.js 16 + Tailwind 4 + shadcn/ui + OpenNext config; token-based theme; hello page; Playwright skeleton.
-   - `app/`: Expo SDK 58 + Expo Router + NativeWind; tokens; hello screen; jest-expo; first APK if SDK installed.
-   - Verify: `pnpm lint && pnpm typecheck && pnpm test`, `supabase start` + `supabase test db`.
-3. Commit Phase 0 on branch `phase-0`, push to `origin`, review with the user, then Phase 1.
-
-## Family context
-
-All real details, and the open real-world questions (loan details to collect, who gets a login), are in `docs/private/family-profile.md` — never copy them into committed files.
+1. Review branch `phase-1`, open a PR to `main` so CI runs, merge.
+2. Supabase cloud project (Mumbai) → `supabase link` + `db push` + deploy functions; enable Google provider; set redirect URLs; Vault secrets `reminders_url` / `reminders_secret`; `REMINDERS_SECRET`.
+3. Cloudflare: API token + account id → GitHub secrets → `deploy-web.yml` deploys on push to `main`.
+4. Android: `eas init` (projectId), create release keystore **outside the repo**, build signed APK with production `EXPO_PUBLIC_SUPABASE_*`, publish to GitHub Releases as `vX.Y.Z`.
+5. Family rollout (Phase 1 exit: all 4 log daily for 2 weeks).

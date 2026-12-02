@@ -91,7 +91,7 @@ src/
   locale/             country presets (currency, tz, date format, FY start…), resolvePrefs()
   finance/            emi(), amortize(), payoffDate(), sipFutureValue(), goldValue()
   dates/              household-tz "today", cycle/FY boundaries, formatDate/Time, bill next-due
-  i18n/en.json        all UI strings (ICU format)
+  i18n/en/*.json      all UI strings (ICU format), one file per area
   design/tokens.ts    colors, spacing, radii
 ```
 Pure functions only — no React — so web, app, and edge functions can all use them.
@@ -165,15 +165,63 @@ home-money/
 
 ## 7. Performance & limits
 
+The app must feel instant. At family scale (~10–20k transactions/year) Postgres work is milliseconds; what makes apps slow is **network round trips** and **badly written RLS**. Rules below are binding (see also AGENTS.md § Performance).
+
+### 7.1 Where code runs (no custom API server — ADR 0002)
+
+| Client | How it reads | How it writes |
+|---|---|---|
+| Web | **Server Components** via `@supabase/ssr` (user JWT, RLS applies) → HTML streamed to the browser | **Server Actions**, or client `useMutation` for optimistic UI |
+| App | `supabase-js` directly (one hop: phone → Supabase) | `useMutation` with optimistic update |
+| Totals / reports | **Postgres RPC / views** (`security invoker`) — math happens in the DB, one call per screen | — |
+| Secrets / 3rd-party / push | **Supabase Edge Functions** (only place `service_role` exists) | — |
+
+No Next.js API routes as a data proxy: they add a hop, double the code, and burn the Workers request quota.
+
+### 7.2 Database & queries
+- **Region:** Supabase project in **Mumbai (`ap-south-1`)**, nearest the family.
+- **RLS that stays fast:** wrap auth calls as `(select auth.uid())`; membership check via `private.is_household_member()` (`stable security definer`, `set search_path = ''`); index every column a policy filters on (`household_id`, `members(user_id, household_id)`).
+- **Indexes match screens:** `(household_id, occurred_on desc) where deleted_at is null`, `(household_id, category_id)`, `(household_id, member_id)` — see DATA_MODEL.md. Every foreign key gets an index.
+- **One round trip per screen:** Overview = one `month_summary` RPC, not N queries. Related data via PostgREST embedding (`select('id, amount_minor, category:categories(name, icon)')`), never per-row follow-up queries.
+- **Lean selects:** name the columns; no `select('*')` in app code.
+- **Keyset pagination** for lists (`occurred_on, id` < last seen), page size 50; never `offset` for deep pages.
+- **Counts:** `count: 'estimated'` or none; exact counts only where a number is shown.
+- **No premature caching tables:** a materialized summary is added only when a measured query misses its budget.
+
+### 7.3 Web
+- Server Components by default; `"use client"` only for interactive leaves. Pages stream with `<Suspense>` per block so the first numbers appear before charts.
+- Charts (Recharts) lazy-loaded with `next/dynamic`, client-only.
+- Watch bundle size: worker < 3 MiB compressed (CI check), first-load JS per route ≤ 200 KB gzip.
+- `next/font` for Inter (no layout shift); no client-side waterfalls (fetch in parallel with `Promise.all` on the server).
+
+### 7.4 App
+- TanStack Query cache **persisted** (MMKV/AsyncStorage) → app opens on last-known data, refreshes in the background; no spinner when cached data exists.
+- Quick Add is optimistic: UI updates immediately, syncs after; failures roll back with a toast.
+- Long lists use **FlashList**; memoize rows; no inline heavy computation in render.
+- Hermes (default), lazy-load rarely used screens.
+
+### 7.5 Budgets (checked, not assumed)
+
+| What | Budget |
+|---|---|
+| Quick Add perceived save | < 100 ms (optimistic) |
+| Overview server response (web, from India) | < 300 ms p95 |
+| App cold start → cached data visible | < 1 s on a mid-range Android |
+| Any RPC / list query on the 100k-row perf dataset | < 50 ms DB time, index scan (no seq scan on `transactions`) |
+| Web worker bundle | < 3 MiB compressed |
+| Web first-load JS per route | ≤ 200 KB gzip |
+
+How they're checked: see TESTING.md § Performance.
+
+### 7.6 Free-tier limits
 - Cloudflare Workers free: 100k req/day, **3 MiB** compressed bundle — keep server deps minimal; charts are client-only.
 - Supabase free: 500 MB DB (years of family data), pauses after 7 idle days → `keepalive.yml`.
-- Indexes on `(household_id, occurred_on desc)` and `(household_id, category_id)`.
 
 ## 8. Decisions
 
 See `docs/decisions/`. Key ADRs:
 - 0001 Monorepo with 3 workspaces (web, app, backend)
-- 0002 Supabase direct access + RLS, no custom API server
+- 0002 Supabase direct access + RLS, no custom API server (amended: where code runs + performance rules)
 - 0003 Money as integer minor units
 - 0007 Configurable locale, currency & timezone
 - 0004 Cloudflare Workers via OpenNext for web hosting

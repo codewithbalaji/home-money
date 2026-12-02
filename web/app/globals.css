@@ -1,0 +1,135 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Colour values mirror backend/src/design/tokens.ts (docs/DESIGN.md §4).
+ * lib/theme.test.ts fails if they drift. Components use token utilities only.
+ */
+:root {
+  --primary: #1f3a5f;
+  --primary-hover: #172d4a;
+  --primary-soft: #e7edf5;
+  --on-primary: #ffffff;
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface-muted: #f0f0ec;
+  --border: #e3e3de;
+  --text: #1a1d23;
+  --text-muted: #5f6670;
+  --income: #15803d;
+  --outflow: #9aa3ae;
+  --warning: #b54708;
+  --danger: #b42318;
+  --cat-home: #3b6ea8;
+  --cat-food: #2f8f6b;
+  --cat-transport: #c27c0e;
+  --cat-loans: #b4533c;
+  --cat-education: #4a7f99;
+  --cat-personal: #c0577a;
+  --cat-health: #3e9c9c;
+  --cat-functions: #8c6a3f;
+  --cat-gold: #b8901f;
+  --cat-other: #8a9099;
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--primary-soft);
+  --secondary-foreground: var(--primary);
+  --muted: var(--surface-muted);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--primary-soft);
+  --accent-foreground: var(--primary);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--primary);
+  --radius: 10px;
+}
+
+.dark {
+  --primary: #9db8de;
+  --primary-hover: #b5cae8;
+  --primary-soft: #1e2a3a;
+  --on-primary: #0f1b2d;
+  --bg: #111315;
+  --surface: #1a1d21;
+  --surface-muted: #22262b;
+  --border: #2c3036;
+  --text: #ecedee;
+  --text-muted: #9ba1a9;
+  --income: #4ade80;
+  --outflow: #5b636d;
+  --warning: #fdb022;
+  --danger: #f97066;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-income: var(--income);
+  --color-outflow: var(--outflow);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-cat-home: var(--cat-home);
+  --color-cat-food: var(--cat-food);
+  --color-cat-transport: var(--cat-transport);
+  --color-cat-loans: var(--cat-loans);
+  --color-cat-education: var(--cat-education);
+  --color-cat-personal: var(--cat-personal);
+  --color-cat-health: var(--cat-health);
+  --color-cat-functions: var(--cat-functions);
+  --color-cat-gold: var(--cat-gold);
+  --color-cat-other: var(--cat-other);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --text-caption: 12px;
+  --text-small: 14px;
+  --text-section: 18px;
+  --text-page: 22px;
+  --text-stat: 28px;
+  --text-hero: 36px;
+  --radius-sm: 6px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 10px;
+  --font-sans:
+    var(--font-inter), var(--font-noto-tamil, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    line-height: 1.4;
+  }
+}

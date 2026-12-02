@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none" role="img" aria-label="Home Money">
+  <title>Home Money</title>
+  <rect width="1024" height="1024" fill="#1F3A5F"/>
+  <g stroke="#FFFFFF" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M252 488 L512 264 L772 488"/>
+    <path d="M312 444 V768 H712 V444"/>
+    <path d="M392 632 H632"/>
+  </g>
+</svg>

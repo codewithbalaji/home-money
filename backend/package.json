@@ -1,0 +1,42 @@
+{
+  "name": "@home-money/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./design": "./src/design/tokens.ts",
+    "./money": "./src/money/index.ts",
+    "./dates": "./src/dates/index.ts",
+    "./locale": "./src/locale/index.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./finance": "./src/finance/index.ts",
+    "./schemas": "./src/schemas/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./supabase": "./src/supabase.ts",
+    "./api": "./src/api/index.ts",
+    "./notifications": "./src/notifications/plan.ts"
+  },
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:types": "supabase gen types typescript --local > src/database.types.ts",
+    "test:db": "supabase test db",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
+  },
+  "devDependencies": {
+    "@formatjs/icu-messageformat-parser": "3.5.23",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "4.11.0",
+    "supabase": "3.4.0",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "zod": "catalog:"
+  }
+}

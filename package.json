@@ -1,0 +1,27 @@
+{
+  "name": "home-money",
+  "private": true,
+  "packageManager": "pnpm@12.23.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "ci:lint": "biome ci .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "test:e2e": "turbo run test:e2e",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "lefthook": "2.2.4",
+    "turbo": "2.11.13",
+    "typescript": "catalog:"
+  },
+  "license": "MIT"
+}

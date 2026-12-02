@@ -2,7 +2,7 @@
 
 A simple family money tracker. Every member logs what they earn and spend from their phone or the web, and the family sees **where the money goes**, what is owed, what is owned, and what to decide next.
 
-> Built for one real Indian household first (multiple earners, irregular income, EMIs, gold loans, rent income, mostly UPI + some cash). Designed so it can be open-sourced later.
+> Built for one real Indian household first (multiple earners, irregular income, EMIs, gold loans, rent income, mostly UPI + some cash). English and Tamil. MIT licensed.
 
 ## Why
 
@@ -33,7 +33,7 @@ home-money/
 |---|---|
 | Monorepo | pnpm workspaces + Turborepo |
 | Web | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · Recharts |
-| Mobile | Expo SDK 58 · React Native · Expo Router · NativeWind · gifted-charts |
+| Mobile | Expo SDK 58 · React Native · Expo Router · NativeWind · FlashList |
 | Backend | Supabase (Postgres, Auth, RLS, pg_cron, Edge Functions) |
 | Data | supabase-js + generated types · TanStack Query · zod · react-hook-form |
 | Hosting | Cloudflare Workers (OpenNext) · Supabase Free · APK via GitHub Releases |
@@ -64,17 +64,23 @@ Everything runs on **free tiers**. Full details: [docs/ARCHITECTURE.md](docs/ARC
 
 ## Quick start
 
-> The apps are not scaffolded yet — see [docs/ROADMAP.md](docs/ROADMAP.md) Phase 0. Planned commands:
+Needs Node.js 24, pnpm (`corepack enable`) and Docker. Full guide: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ```bash
 pnpm install
-pnpm --filter backend db:start      # local Supabase (Docker)
-pnpm dev                            # web + app + backend in parallel (Turborepo)
-pnpm test                           # all unit tests
-pnpm test:e2e                       # Playwright
-pnpm --filter backend test:db       # pgTAP
+pnpm --filter @home-money/backend db:start   # local Supabase (Docker)
+pnpm --filter @home-money/backend db:reset   # migrations + fake "Example Family" seed
+# put the URL + publishable key from `supabase status -o env` into web/.env.local and app/.env.local
+pnpm dev                                     # web (localhost:3000) + Expo dev server
+pnpm lint && pnpm typecheck && pnpm test     # checks
+pnpm --filter @home-money/backend test:db    # pgTAP (RLS, RPCs, perf)
+pnpm --filter web test:e2e                   # Playwright
 ```
+
+Local dev login (fake data): `lakshmi@example.com` / `password123`.
+
+Production setup (Supabase cloud, Cloudflare, APK, push): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## License
 
-TBD (MIT planned if open-sourced).
+[MIT](LICENSE) © 2026 Balaji D

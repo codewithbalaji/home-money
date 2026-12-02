@@ -1,0 +1,10 @@
+{
+  "app": {
+    "name": "Home Money",
+    "tagline": "Know where the family's money goes."
+  },
+  "hello": {
+    "title": "Home Money",
+    "body": "Setup is working. Sign-in and Quick Add come next."
+  }
+}
